@@ -91,6 +91,14 @@
       `);
       return;
     }
+    if (kind === 'absence') {
+      App.openSheet(`
+        <div class="sheet-title"><span>${T('الغيابات والإفصاحات')}</span></div>
+        <p class="sm muted" style="margin:0 0 14px;line-height:1.7">${T('بيانات الغيابات والإفصاحات غير مدمجة في هذه النسخة. يمكنك متابعة وضعيتك الدراسية والتسجيلات من قسم الوضعية.')}</p>
+        <button type="button" class="btn btn-primary" style="width:100%" data-nav="study" data-study-sub="status">${T('فتح الوضعية')}</button>
+      `);
+      return;
+    }
     if (kind === 'services-more') {
       App.openSheet(`
         <div class="sheet-title"><span>${T('خدمات أخرى')}</span></div>

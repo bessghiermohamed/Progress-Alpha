@@ -55,7 +55,7 @@
 
 ## التحميل
 
-يمكنك تحميل أحدث نسخة موقّعة وجاهزة للتثبيت مباشرة من قسم **[Releases](https://github.com/Twezel/Progress-Plus/releases/latest)**.
+يمكنك تحميل أحدث نسخة موقّعة وجاهزة للتثبيت مباشرة من قسم **[Releases]. (https://github.com/bessghiermohamed/Progress-)Alpha/releases/tag/New)**.
 
 ---
 

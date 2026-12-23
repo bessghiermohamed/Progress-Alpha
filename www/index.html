@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F2FBF7" />
+  <meta name="theme-color" content="#F5F6F8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.mesrs.dz https://*.onou.dz https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self';" />
   <title>Progress Plus</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310B981' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 10v6M2 10l10-5 10 5-10 5z'/%3E%3Cpath d='M6 12v5c3 3 9 3 12 0v-5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23009577' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 10v6M2 10l10-5 10 5-10 5z'/%3E%3Cpath d='M6 12v5c3 3 9 3 12 0v-5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="progres-theme.css" />
 </head>
 <body>
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
@@ -53,31 +54,21 @@
     </div>
 
     <div class="login-brand">
-      <div class="login-top-badge">
-        <span class="login-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-          </svg>
-        </span>
-        <span class="login-brand-name">Progress Plus</span>
-      </div>
       <div class="login-mascot-stage">
-        <div class="login-mascot-glow" aria-hidden="true"></div>
-        <img class="login-mascot-img" src="assets/ui/mascot-study.webp" alt="" width="210" height="190" />
+        <img class="login-mascot-img" src="assets/ui/progres-logo.svg" alt="" width="200" height="67" />
       </div>
-      <h1 data-i18n>تركيز يومي، دراسة أذكى</h1>
-      <p class="login-tagline" data-i18n>نقاطك، حصصك، وجباتك، ونقلك الجامعي في مكان واحد ممتع ومنظّم</p>
+      <div class="login-ministry-ar">وزارة التعليم العالي والبحث العلمي</div>
+      <div class="login-ministry-fr">Ministère de l'Enseignement Supérieur et de la Recherche Scientifique</div>
     </div>
 
     <form id="loginForm" class="login-card" novalidate>
       <div class="field">
         <label for="loginUser" data-i18n>رقم التسجيل</label>
-        <input id="loginUser" class="input ltr" type="text" inputmode="numeric" autocomplete="username" required />
+        <input id="loginUser" class="input ltr" type="text" inputmode="numeric" autocomplete="username" placeholder="ادخل رقم التسجيل" required />
       </div>
       <div class="field">
         <label for="loginPass" data-i18n>كلمة المرور</label>
-        <input id="loginPass" class="input ltr" type="password" autocomplete="current-password" required />
+        <input id="loginPass" class="input ltr" type="password" autocomplete="current-password" placeholder="ادخل كلمة المرور" required />
       </div>
       <label class="policy-check-row" for="loginPolicyCheck">
         <input id="loginPolicyCheck" class="policy-checkbox" type="checkbox" />
@@ -90,7 +81,7 @@
     </form>
 
     <div class="login-disclaimer-foot" data-i18n>
-      تطبيق غير رسمي غير تابع لوزارة التعليم العالي والبحث العلمي أو الديوان الوطني للخدمات الجامعية.
+      جميع الحقوق محفوظة © 2026
     </div>
   </section>
 

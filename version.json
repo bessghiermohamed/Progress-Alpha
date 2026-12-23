@@ -1,6 +1,6 @@
 {
-  "latestVersion": "3.4.3",
-  "minRequiredVersion": "3.4.3",
-  "apkUrl": "https://github.com/Twezel/Progress-Plus/releases/latest/download/Progress-Plus.apk",
-  "notes": "تحديث جديد وصل!\n\n- اعادة تصميم واجهة تطبيق\n- اعادة تصميم خانة \"الإطعام\" بشكل اسهل\n- اضافة \"مساعد ملف المنحة\"\n- تحسينات في اداء و استقرار"
+  "latestVersion": "3.4.4",
+  "minRequiredVersion": "3.4.4",
+  "apkUrl": "https://github.com/bessghiermohamed/Progress-Alpha/releases/latest/download/Progress-Plus.apk",
+  "notes": "تحديث جديد وصل!\n\n- واجهة رئيسية جديدة مطابقة لتصميم PROGRES الرسمي\n- شريط تنقل سفلي جديد (الرئيسية / بطاقاتي / حسابي)\n- خدمات أخرى وخدمات جامعية في مداخل منظمة\n- تحسينات في الأداء والاستقرار"
 }

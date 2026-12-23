@@ -2,8 +2,8 @@
   'use strict';
 
   const App = global.WebetuApp;
-  const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/Twezel/Progress-Plus/main/version.json';
-  const FALLBACK_APK_URL = 'https://github.com/Twezel/Progress-Plus/releases/latest/download/Progress-Plus.apk';
+  const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/bessghiermohamed/Progress-Alpha/main/version.json';
+  const FALLBACK_APK_URL = 'https://github.com/bessghiermohamed/Progress-Alpha/releases/latest/download/Progress-Plus.apk';
 
   function parseSemver(v) {
     const raw = String(v || '0.0.0').trim().replace(/^v/i, '').split('+')[0];
@@ -59,7 +59,7 @@
       const host = u.hostname.toLowerCase();
       const pathLower = u.pathname.toLowerCase();
       if (host === 'github.com' || host === 'raw.githubusercontent.com') {
-        return pathLower.startsWith('/twezel/progress-plus/');
+        return pathLower.startsWith('/bessghiermohamed/progress-alpha/');
       }
       if (host === 'objects.githubusercontent.com') {
         return pathLower.length > 1;

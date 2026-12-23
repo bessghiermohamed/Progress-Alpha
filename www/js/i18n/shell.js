@@ -34,6 +34,23 @@
     'التنقل الرئيسي': { fr: 'Navigation principale', en: 'Main navigation' },
     'الرئيسية': { fr: 'Accueil', en: 'Home' },
     'بطاقاتي': { fr: 'Mes cartes', en: 'Cards' },
+    'حسابي': { fr: 'Mon compte', en: 'My account' },
+
+    // Official home tiles
+    'الجدول الزمني': { fr: 'Emploi du temps', en: 'Timetable' },
+    'الجدول الزمني للامتحانات': { fr: 'Calendrier des examens', en: 'Exam timetable' },
+    'التقييم المستمر': { fr: 'Contrôle continu', en: 'Continuous assessment' },
+    'كشف النقاط': { fr: 'Relevé de notes', en: 'Transcript' },
+    'عطلة أكاديمية': { fr: 'Vacances académiques', en: 'Academic vacation' },
+    'الغيابات والإفصاحات': { fr: 'Absences et divulgations', en: 'Absences & disclosures' },
+    'خدمات أخرى': { fr: 'Autres services', en: 'More services' },
+    'التربة الإلكترونية': { fr: 'Plateforme e-learning', en: 'E-learning platform' },
+    'المجموعة والمفوض': { fr: 'Groupe et délégué', en: 'Group & delegate' },
+    'علامات الامتحانات': { fr: 'Notes des examens', en: 'Exam marks' },
+    'النسبة المئوية للمقاييس': { fr: 'Pourcentage des modules', en: 'Module percentages' },
+    'الدين': { fr: 'Dette', en: 'Debt' },
+    'تسجيلاتي': { fr: 'Mes inscriptions', en: 'My registrations' },
+    'خدمات جامعية': { fr: 'Services universitaires', en: 'University services' },
     'الدراسة': { fr: 'Études', en: 'Study' },
     'الإطعام': { fr: 'Restauration', en: 'Meals' },
     'النقل': { fr: 'Transport', en: 'Transport' },
@@ -47,6 +64,29 @@
     'برنامج اليوم': { fr: 'Programme du jour', en: 'Today’s schedule' },
     'عرض الكل': { fr: 'Tout voir', en: 'See all' },
     'نظرة سريعة': { fr: 'Aperçu rapide', en: 'Quick overview' },
+
+    // Home service sheets
+    'منصة التربة الإلكترونية غير مدمجة بعد في هذه النسخة. يمكنك متابعة دراستك ونقاطك وجدولك من أقسام التطبيق أدناه.': {
+      fr: 'La plateforme e-learning n’est pas encore intégrée dans cette version. Vous pouvez suivre vos études, notes et emploi du temps dans les sections de l’application ci-dessous.',
+      en: 'The e-learning platform is not integrated in this version yet. You can follow your studies, grades and timetable in the app sections below.'
+    },
+    'عرض النقاط': { fr: 'Voir les notes', en: 'View grades' },
+    'لا تتوفر بيانات عطلة أكاديمية في النسخة الحالية. ستجد الجدول الزمني للحصص والامتحانات في قسم الدراسة.': {
+      fr: 'Aucune donnée de vacances académiques dans cette version. Les emplois du temps des cours et examens se trouvent dans la section Études.',
+      en: 'No academic vacation data in the current version. Class and exam timetables are in the Study section.'
+    },
+    'فتح الجدول الزمني': { fr: 'Ouvrir l’emploi du temps', en: 'Open timetable' },
+    'بيانات الغيابات والإفصاحات غير مدمجة في هذه النسخة. يمكنك متابعة وضعيتك الدراسية والتسجيلات من قسم الوضعية.': {
+      fr: 'Les données d’absences et de divulgations ne sont pas intégrées dans cette version. Suivez votre statut et vos inscriptions dans la section Statut.',
+      en: 'Absences and disclosures data is not integrated in this version. Track your status and registrations in the Status section.'
+    },
+    'فتح الوضعية': { fr: 'Ouvrir le statut', en: 'Open status' },
+    'النقاط والامتحانات': { fr: 'Notes et examens', en: 'Grades & exams' },
+    'الكشف والديون': { fr: 'Relevé et dettes', en: 'Transcript & debts' },
+    'الوضعية والتسجيلات': { fr: 'Statut et inscriptions', en: 'Status & registrations' },
+    'بطاقاتي الرسمية': { fr: 'Mes cartes officielles', en: 'My official cards' },
+    'حساب الطالب': { fr: 'Compte étudiant', en: 'Student account' },
+    'جامعة ابن خلدون تيارت': { fr: 'Université Ibn Khaldoun Tiaret', en: 'Ibn Khaldoun University of Tiaret' },
 
     // Study static
     'النقاط': { fr: 'Notes', en: 'Grades' },

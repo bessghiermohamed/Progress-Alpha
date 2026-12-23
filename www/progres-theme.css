@@ -148,7 +148,7 @@ body, button, input, select, textarea, h1, h2, h3, h4 {
 .login-mascot-glow { display: none; }
 .login-mascot-img {
   width: 150px;
-  height: 150px;
+  height: auto;
   object-fit: contain;
   border-radius: 0;
   margin-bottom: 14px;
@@ -213,3 +213,55 @@ body, button, input, select, textarea, h1, h2, h3, h4 {
 /* ---- Misc emphasis ---- */
 .bold { color: var(--pg-text); }
 .muted { color: var(--pg-text-2); }
+
+/* ---- Home view: official card look ---- */
+.home-header { color: var(--pg-text); }
+.home-header-name { font-weight: 800; }
+.home-year-chip {
+  background: var(--accent-soft);
+  color: var(--pg-primary);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.hero-focus-card, .plan-card, .pastel-stat {
+  background: var(--surface);
+  border-radius: var(--pg-card-r);
+  box-shadow: 0 2px 10px rgba(28, 31, 36, 0.05);
+  border: none;
+}
+[data-theme="dark"] .hero-focus-card,
+[data-theme="dark"] .plan-card,
+[data-theme="dark"] .pastel-stat { box-shadow: none; border: 1px solid var(--border-subtle); }
+
+.pastel-mint { background: var(--surface); }
+.pastel-sky { background: var(--surface); }
+.pastel-lbl { color: var(--pg-text-2); font-weight: 600; }
+.pastel-val, .pastel-pct { color: var(--pg-primary); }
+.pastel-ico { background: var(--accent-soft); color: var(--pg-primary); }
+
+.plan-ico { border-radius: 12px; }
+.plan-ico-accent { background: var(--accent-soft); color: var(--pg-primary); }
+.plan-ico-sky { background: rgba(51, 53, 78, 0.1); color: var(--pg-nav); }
+.plan-title { font-weight: 700; color: var(--pg-text); }
+.plan-meta { color: var(--pg-text-2); }
+
+.quick-pill {
+  background: var(--surface);
+  color: var(--pg-text);
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.quick-pill:active { background: var(--accent-soft); color: var(--pg-primary); }
+
+.home-sec-label { font-weight: 800; color: var(--pg-text); }
+.home-see-all { color: var(--pg-primary); font-weight: 700; }
+
+/* Week strip & day pills: official chip style */
+.week-strip .wk-day.active,
+.day-pills .day-pill.active {
+  background: var(--pg-primary);
+  color: #FFFFFF;
+  border-radius: 999px;
+}

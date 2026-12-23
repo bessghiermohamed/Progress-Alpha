@@ -7,10 +7,10 @@
 **رفيق الطالب الجامعي الجزائري في تطبيق واحد سريع، عصري، ويعمل بسلاسة مع PROGRES و ONOU**
 
 <p>
-  <a href="https://github.com/Twezel/Progress-Plus/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Twezel/Progress-Plus?label=%D8%A3%D8%AD%D8%AF%D8%AB%20%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1&color=10B981&style=for-the-badge" alt="Latest Release" />
+  <a href="https://github.com/bessghiermohamed/Progress-Alpha/releases/tag/New">
+    <img src="https://img.shields.io/github/v/release/bessghiermohamed/Progress-Alpha?label=%D8%A3%D8%AD%D8%AF%D8%AB%20%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1&color=10B981&style=for-the-badge" alt="Latest Release" />
   </a>
-  <a href="https://github.com/Twezel/Progress-Plus/releases/latest/download/Progress-Plus.apk">
+  <a href="https://github.com/bessghiermohamed/Progress-Alpha/releases/tag/New">
     <img src="https://img.shields.io/badge/%D8%AA%D8%AD%D9%85%D9%8A%D9%84%20APK-%D8%A3%D9%86%D8%AF%D8%B1%D9%88%D9%8A%D8%AF-0EA5E9?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
   </a>
 </p>
@@ -55,7 +55,7 @@
 
 ## التحميل
 
-يمكنك تحميل أحدث نسخة موقّعة وجاهزة للتثبيت مباشرة من قسم **[Releases]. (https://github.com/bessghiermohamed/Progress-)Alpha/releases/tag/New)**.
+يمكنك تحميل أحدث نسخة موقّعة وجاهزة للتثبيت مباشرة من قسم [الإصدارات](https://github.com/bessghiermohamed/Progress-Alpha/releases/tag/New).
 
 ---
 

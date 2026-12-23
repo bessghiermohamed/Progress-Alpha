@@ -1,0 +1,215 @@
+/* ============================================================
+   PROGRES OFFICIAL THEME — Pixel-matched restyle layer
+   Loaded AFTER styles.css. Only overrides presentation:
+   colors, fonts sizes, radii, nav bar, buttons, inputs.
+   No layout logic or JS behavior is modified here.
+   Spec source: official PROGRES screenshots (720x1568px, S=390/720)
+   ============================================================ */
+
+:root {
+  --pg-primary: #009577;
+  --pg-primary-dark: #007a61;
+  --pg-bg-light: #F5F6F8;
+  --pg-bg-dark: #101115;
+  --pg-nav: #33354E;
+  --pg-input-fill: #EEF2F3;
+  --pg-input-border: #989A99;
+  --pg-text: #1C1F24;
+  --pg-text-2: #6D727B;
+  --pg-dot: #CCCCCC;
+  --pg-card-r: 22px;
+}
+
+/* ---- Global palette (light) ---- */
+[data-theme="light"] {
+  --bg: #F5F6F8;
+  --bg-subtle: #EFF1F4;
+  --surface: #FFFFFF;
+  --surface-2: #F0F3F6;
+  --surface-3: #E7EBF0;
+  --topbar-bg: rgba(245, 246, 248, 0.9);
+  --nav-bg: #33354E;
+  --sheet-bg: #FFFFFF;
+  --text: #1C1F24;
+  --text-2: #6D727B;
+  --text-3: #989CA3;
+  --accent: #009577;
+  --accent-2: #009577;
+  --accent-soft: rgba(0, 149, 119, 0.12);
+  --accent-glow: rgba(0, 149, 119, 0.2);
+  --accent-text: #FFFFFF;
+}
+
+/* ---- Global palette (dark) ---- */
+[data-theme="dark"] {
+  --bg: #101115;
+  --bg-subtle: #16171C;
+  --surface: #1A1B21;
+  --surface-2: #22242B;
+  --surface-3: #2C2E37;
+  --topbar-bg: rgba(16, 17, 21, 0.9);
+  --nav-bg: #33354E;
+  --sheet-bg: #1A1B21;
+  --text: #F1F2F4;
+  --text-2: #9CA0A8;
+  --text-3: #6D727B;
+  --accent: #00A887;
+  --accent-2: #00A887;
+  --accent-soft: rgba(0, 168, 135, 0.16);
+  --accent-glow: rgba(0, 168, 135, 0.24);
+  --accent-text: #FFFFFF;
+}
+
+/* ---- Typography: Cairo everywhere ---- */
+body, button, input, select, textarea, h1, h2, h3, h4 {
+  font-family: 'Cairo', 'SF Arabic', sans-serif;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  border-radius: 29px;
+  font-weight: 700;
+}
+.btn-primary {
+  background: var(--pg-primary);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: none;
+}
+.btn-primary:active { background: var(--pg-primary-dark); }
+.btn-accent-soft {
+  background: var(--accent-soft);
+  color: var(--pg-primary);
+  border-radius: 999px;
+}
+
+/* ---- Inputs: capsule, official fill/border ---- */
+.input {
+  background: var(--pg-input-fill);
+  border: 1px solid var(--pg-input-border);
+  border-radius: 999px;
+  color: var(--pg-text);
+  font-weight: 600;
+}
+.input::placeholder { color: var(--pg-text-2); font-weight: 500; }
+.input:focus {
+  outline: none;
+  border-color: var(--pg-primary);
+  background: #FFFFFF;
+}
+
+/* ---- Cards ---- */
+.card { border-radius: var(--pg-card-r); }
+
+/* ---- Bottom navigation: official dark bar, teal active ---- */
+.bottom-nav {
+  background: var(--pg-nav);
+  border-top: none;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
+}
+.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.62); }
+.bottom-nav .nav-item svg { opacity: 0.75; }
+.bottom-nav .nav-item.active { color: #FFFFFF; }
+.bottom-nav .nav-item.active svg { color: var(--pg-primary); opacity: 1; filter: drop-shadow(0 0 6px rgba(0,149,119,0.5)); }
+.bottom-nav .nav-item.active span { font-weight: 700; }
+
+/* ---- Topbar ---- */
+.topbar { background: transparent; box-shadow: none; }
+.topbar-title { font-weight: 800; }
+
+/* ---- Segmented control: official pill style ---- */
+.seg {
+  background: var(--pg-input-fill);
+  border-radius: 999px;
+  padding: 4px;
+}
+[data-theme="dark"] .seg { background: var(--surface-2); }
+.seg-btn { border-radius: 999px; color: var(--pg-text-2); font-weight: 600; }
+.seg-btn.active { background: var(--pg-primary); color: #FFFFFF; }
+
+/* ---- Tags ---- */
+.tag { border-radius: 999px; }
+
+/* ---- Login view: official PROGRES layout ---- */
+.login-shell {
+  background: var(--pg-bg-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 40px;
+  gap: 0;
+}
+[data-theme="dark"] .login-shell { background: var(--pg-bg-dark); }
+
+.login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
+.login-top-badge { display: none; } /* replaced by ministry header */
+.login-mascot-stage { display: flex; flex-direction: column; align-items: center; }
+.login-mascot-glow { display: none; }
+.login-mascot-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 0;
+  margin-bottom: 14px;
+}
+.login-ministry-ar {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--pg-text);
+  line-height: 1.5;
+}
+.login-ministry-fr {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pg-text-2);
+  direction: ltr;
+  margin-top: 2px;
+}
+
+.login-tagline { display: none; } /* official login has no tagline */
+.login-shell h1 { display: none; }
+
+.login-card {
+  background: var(--surface);
+  border-radius: var(--pg-card-r);
+  box-shadow: 0 6px 24px rgba(28, 31, 36, 0.06);
+  padding: 22px 20px;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.login-card .field label { color: var(--pg-text-2); font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+.login-card .input { height: 52px; padding: 0 18px; width: 100%; }
+.login-card .btn-primary { height: 58px; font-size: 16.5px; font-weight: 800; margin-top: 4px; }
+
+.policy-check-row { font-size: 11px; color: var(--pg-text-2); line-height: 1.5; }
+.policy-check-row .link-btn { color: var(--pg-primary); font-weight: 700; }
+
+.login-disclaimer-foot {
+  margin-top: 24px;
+  font-size: 10.5px;
+  color: var(--pg-text-3);
+  text-align: center;
+  max-width: 300px;
+}
+
+/* ---- Icon buttons ---- */
+.icon-btn { color: var(--pg-text-2); }
+.avatar-btn { border-radius: 999px; }
+
+/* ---- Toast ---- */
+.toast {
+  background: var(--pg-nav);
+  color: #FFFFFF;
+  border-radius: 999px;
+}
+
+/* ---- Sheets ---- */
+.sheet { border-radius: 22px 22px 0 0; }
+
+/* ---- Misc emphasis ---- */
+.bold { color: var(--pg-text); }
+.muted { color: var(--pg-text-2); }

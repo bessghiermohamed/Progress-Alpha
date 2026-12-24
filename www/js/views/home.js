@@ -25,11 +25,6 @@
     if (hero && hero.firstElementChild) {
       hero.firstElementChild.setAttribute('data-active-slide', String(heroSlide));
     }
-    document.querySelectorAll('.pg-dots .pg-dot').forEach(d => {
-      const on = Number(d.dataset.slide) === heroSlide;
-      d.classList.toggle('active', on);
-      d.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
   }
 
   function renderHome() {
@@ -68,14 +63,6 @@
   // ====== UI glue for the official home tiles ======
   // لا يغيّر أي منطق: يربط البلاطات الرسمية بالوظائف الموجودة فقط
   document.addEventListener('click', (e) => {
-    // 0) نقاط المؤشر: تبديل شريحة البطاقة العلوية
-    const dot = e.target.closest('.pg-dots .pg-dot');
-    if (dot) {
-      e.stopPropagation();
-      setHeroSlide(Number(dot.dataset.slide));
-      return;
-    }
-
     // 1) إغلاق الورقة السفلية عند اختيار وجهة من داخلها
     if (e.target.closest('#sheetContent [data-nav]') && typeof App.closeSheet === 'function') {
       App.closeSheet();

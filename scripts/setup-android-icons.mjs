@@ -20,9 +20,33 @@ const valuesDir = path.join(resDir, 'values');
 fs.mkdirSync(valuesDir, { recursive: true });
 fs.writeFileSync(
   path.join(valuesDir, 'ic_launcher_background.xml'),
-  '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B282B</color>\n</resources>\n',
+  '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B16E1</color>\n</resources>\n',
   'utf8'
 );
+
+// Enforce installed Android app label to "Progress group 1"
+const stringsPath = path.join(valuesDir, 'strings.xml');
+const appLabel = 'Progress group 1';
+if (fs.existsSync(stringsPath)) {
+  let stringsXml = fs.readFileSync(stringsPath, 'utf8');
+  if (/<string name="app_name">.*?<\/string>/.test(stringsXml)) {
+    stringsXml = stringsXml.replace(/<string name="app_name">.*?<\/string>/, `<string name="app_name">${appLabel}</string>`);
+  } else {
+    stringsXml = stringsXml.replace('</resources>', `    <string name="app_name">${appLabel}</string>\n</resources>`);
+  }
+  if (/<string name="title_activity_main">.*?<\/string>/.test(stringsXml)) {
+    stringsXml = stringsXml.replace(/<string name="title_activity_main">.*?<\/string>/, `<string name="title_activity_main">${appLabel}</string>`);
+  } else {
+    stringsXml = stringsXml.replace('</resources>', `    <string name="title_activity_main">${appLabel}</string>\n</resources>`);
+  }
+  fs.writeFileSync(stringsPath, stringsXml, 'utf8');
+} else {
+  fs.writeFileSync(
+    stringsPath,
+    `<?xml version='1.0' encoding='utf-8'?>\n<resources>\n    <string name="app_name">${appLabel}</string>\n    <string name="title_activity_main">${appLabel}</string>\n</resources>\n`,
+    'utf8'
+  );
+}
 
 // Create valid monochrome white vector drawable in res/drawable for Android status bar notifications
 const drawableDir = path.join(resDir, 'drawable');

@@ -15,32 +15,64 @@
     }
   }
 
-  // ====== Official PROGRES Home ======
-  // البطاقة العلوية: شعار الجامعة + اسم الجامعة + رقم التسجيل (تصميم رسمي)
+  // ====== Official PROGRES Home (كاميو) ======
+  // بطاقة بشرائح: 0) الجامعة + رقم التسجيل 1) التخصص والمسار
+  let heroSlide = 0;
+
+  function setHeroSlide(idx) {
+    heroSlide = idx === 1 ? 1 : 0;
+    const hero = App.$('homeHero');
+    if (hero && hero.firstElementChild) {
+      hero.firstElementChild.setAttribute('data-active-slide', String(heroSlide));
+    }
+    document.querySelectorAll('.pg-dots .pg-dot').forEach(d => {
+      const on = Number(d.dataset.slide) === heroSlide;
+      d.classList.toggle('active', on);
+      d.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
   function renderHome() {
     const { $, escapeHtml } = App;
     const info = App.getStudentDisplay();
     const heroEl = $('homeHero');
     if (heroEl) {
-      const etabName = info.displayEtab || T('جامعة ابن خلدون تيارت');
+      const etabName = info.displayEtab || T('اسم المؤسسة الجامعية');
       const matricule = info.matricule || '';
+      const filiere = info.displayFiliere !== '—' ? info.displayFiliere : '';
+      const domaine = info.displayDomaine !== '—' ? info.displayDomaine : '';
+      const slide2Title = filiere || domaine || T('التخصص والمسار الأكاديمي');
+      const slide2Sub = [info.displayNiveau, info.year].filter(Boolean).join(' · ') || T('أكمل بياناتك من تبويب حسابي');
       heroEl.innerHTML = `
-        <div class="pg-hero" data-action="open-account" role="button" tabindex="0" aria-label="${escapeHtml(T('حساب الطالب'))}">
-          <div class="pg-hero-logo">
-            <img src="assets/ui/uni-logo.svg" alt="" width="72" height="66" />
-          </div>
-          <div class="pg-hero-copy">
+        <div class="pg-hero" data-action="open-account" data-active-slide="${heroSlide}" role="button" tabindex="0" aria-label="${escapeHtml(T('حساب الطالب'))}">
+          <div class="pg-hero-copy pg-slide-0">
             <div class="pg-hero-name">${escapeHtml(etabName)}</div>
             ${matricule ? `<div class="pg-hero-reg ltr">${escapeHtml(matricule)}</div>` : ''}
           </div>
+          <div class="pg-hero-copy pg-slide-1">
+            <div class="pg-hero-name">${escapeHtml(slide2Title)}</div>
+            <div class="pg-hero-sub">${escapeHtml(slide2Sub)}</div>
+          </div>
+          <div class="pg-hero-logo">
+            <img src="assets/ui/uni-logo.svg" alt="" width="72" height="66" />
+          </div>
         </div>
       `;
+      setHeroSlide(heroSlide);
     }
   }
 
   // ====== UI glue for the official home tiles ======
   // لا يغيّر أي منطق: يربط البلاطات الرسمية بالوظائف الموجودة فقط
   document.addEventListener('click', (e) => {
+    // 0) نقاط المؤشر: تبديل شريحة البطاقة العلوية
+    const dot = e.target.closest('.pg-dots .pg-dot');
+    if (dot) {
+      e.stopPropagation();
+      setHeroSlide(Number(dot.dataset.slide));
+      return;
+    }
+
     // 1) إغلاق الورقة السفلية عند اختيار وجهة من داخلها
     if (e.target.closest('#sheetContent [data-nav]') && typeof App.closeSheet === 'function') {
       App.closeSheet();

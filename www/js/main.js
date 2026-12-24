@@ -120,6 +120,8 @@
     App.$('topbarTitle').textContent = T(App.TAB_TITLES[tab]);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
+    const tb = App.$('topbarTitle') && App.$('topbarTitle').closest('.topbar');
+    if (tb) tb.classList.toggle('home-mode', tab === 'home');
     renderActiveView();
     if (tab === 'meals' && App.state.session && App.state.profile && !App.state.depots.length && !App.ui.depotsLoading) {
       App.syncMealsData({ silent: false });
@@ -519,6 +521,13 @@
       } else {
         syncLangChips();
       }
+      return;
+    }
+
+    if (action === 'toggle-theme-quick') {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      App.saveState();
+      App.applyTheme();
       return;
     }
 

@@ -27,7 +27,7 @@
     { id: 3, name: 'وجبة العشاء', short: 'عشاء' }
   ];
   const TAB_TITLES = {
-    home: 'الرئيسية',
+    home: 'بوابة الطالب',
     cards: 'بطاقاتي',
     study: 'الدراسة',
     meals: 'الإطعام',

@@ -578,6 +578,118 @@
     return null;
   }
 
+  function buildDemoData() {
+    const today = getAlgeriaToday();
+    const tomorrowISO = formatDateISO(addDays(today, 1));
+    const afterTomorrowISO = formatDateISO(addDays(today, 2));
+    return {
+      session: {
+        isDemo: true,
+        username: 'UN14012026252538052216',
+        token: 'demo-token',
+        uuid: 'demo-uuid-tiaret-001',
+        onouToken: 'demo-onou-token'
+      },
+      profile: {
+        wilaya: 14,
+        residence: 1,
+        annee: { code: '2025/2026' },
+        individu: {
+          nomArabe: 'بن علي',
+          prenomArabe: 'محمد',
+          nomLatin: 'BENALI',
+          prenomLatin: 'Mohamed',
+          dateNaissance: '2004-05-14',
+          lieuNaissanceArabe: 'تيارت'
+        },
+        dia: {
+          id: 1,
+          numeroInscription: 'UN14012026252538052216',
+          anneeAcademiqueCode: '2025/2026',
+          llEtablissementArabe: 'جامعة ابن خلدون تيارت',
+          llEtablissementLatin: 'Université Ibn Khaldoun Tiaret',
+          ofLlDomaineArabe: 'رياضيات وإعلام آلي',
+          ofLlDomaine: 'Mathématiques et Informatique',
+          ofLlFiliereArabe: 'إعلام آلي',
+          ofLlFiliere: 'Informatique',
+          ofLlSpecialiteArabe: 'هندسة البرمجيات',
+          ofLlSpecialite: 'Génie Logiciel',
+          niveauLibelleLongAr: 'ليسانس سنة ثالثة',
+          niveauLibelleLongLt: 'Licence 3ème année',
+          wilayaId: 14
+        },
+        hebergement: {
+          idDou: 14,
+          idResidance: 1,
+          llDouArabe: 'مديرية الخدمات الجامعية تيارت',
+          llResidanceArabe: 'الإقامة الجامعية قالمي محمد',
+          pavillon: 'B',
+          chambre: '204',
+          llAffectation: 'B / 204'
+        },
+        transport: {
+          id: 1,
+          transportPayed: true,
+          llDouArabe: 'مديرية الخدمات الجامعية تيارت'
+        }
+      },
+      study: {
+        exams: [
+          { mcId: 101, mcLibelleAr: 'هندسة البرمجيات', mcLibelleFr: 'Génie Logiciel', noteExamen: 14.5, rattachementMcCoefficient: 3 },
+          { mcId: 102, mcLibelleAr: 'أنظمة التشغيل', mcLibelleFr: "Systèmes d'exploitation", noteExamen: 12.25, rattachementMcCoefficient: 3 },
+          { mcId: 103, mcLibelleAr: 'الشبكات', mcLibelleFr: 'Réseaux', noteExamen: 13.75, rattachementMcCoefficient: 2 },
+          { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', noteExamen: 15.0, rattachementMcCoefficient: 2 }
+        ],
+        cc: [
+          { mcId: 101, mcLibelleAr: 'هندسة البرمجيات', mcLibelleFr: 'Génie Logiciel', note: 15.0, rattachementMcCoefficient: 3 },
+          { mcId: 102, mcLibelleAr: 'أنظمة التشغيل', mcLibelleFr: "Systèmes d'exploitation", note: 13.5, rattachementMcCoefficient: 3 },
+          { mcId: 103, mcLibelleAr: 'الشبكات', mcLibelleFr: 'Réseaux', note: 12.0, rattachementMcCoefficient: 2 },
+          { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', note: 16.0, rattachementMcCoefficient: 2 }
+        ],
+        coefficients: [
+          { mcId: 101, mcLibelleAr: 'هندسة البرمجيات', mcLibelleFr: 'Génie Logiciel', coefficient: 3 },
+          { mcId: 102, mcLibelleAr: 'أنظمة التشغيل', mcLibelleFr: "Systèmes d'exploitation", coefficient: 3 },
+          { mcId: 103, mcLibelleAr: 'الشبكات', mcLibelleFr: 'Réseaux', coefficient: 2 },
+          { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', coefficient: 2 }
+        ],
+        bilans: [
+          { periodeLibelleAr: 'السداسي الأول', periodeLibelleFr: 'Semestre 1', moyenne: 14.12 }
+        ],
+        bilanAnnuel: { moyenne: 14.12, periodeLibelleAr: 'المعدل السنوي', periodeLibelleFr: 'Moyenne annuelle' },
+        timetable: [
+          { id: 1, jourLibelleAr: 'الأحد', plageHoraireHeureDebut: '08:30', plageHoraireHeureFin: '10:00', matiereAr: 'هندسة البرمجيات', ap: 'Cours', refLieuDesignation: 'مدرج A' },
+          { id: 2, jourLibelleAr: 'الأحد', plageHoraireHeureDebut: '10:15', plageHoraireHeureFin: '11:45', matiereAr: 'أنظمة التشغيل', ap: 'TD', refLieuDesignation: 'قاعة 12' },
+          { id: 3, jourLibelleAr: 'الإثنين', plageHoraireHeureDebut: '08:30', plageHoraireHeureFin: '10:00', matiereAr: 'الشبكات', ap: 'TP', refLieuDesignation: 'مخبر 3' },
+          { id: 4, jourLibelleAr: 'الثلاثاء', plageHoraireHeureDebut: '13:30', plageHoraireHeureFin: '15:00', matiereAr: 'قواعد البيانات', ap: 'Cours', refLieuDesignation: 'مدرج B' }
+        ],
+        examSchedule: [
+          { mcLibelleAr: 'هندسة البرمجيات', dateExamen: tomorrowISO, heureDebut: '09:00', salle: 'مدرج A' },
+          { mcLibelleAr: 'أنظمة التشغيل', dateExamen: afterTomorrowISO, heureDebut: '10:30', salle: 'مدرج B' }
+        ],
+        groups: [
+          { nomGroupePedagogique: 'الفوج 02', nomSection: 'المجموعة A' }
+        ],
+        debts: [],
+        absences: [],
+        exclusions: [],
+        conges: [],
+        quitus: null
+      },
+      depots: [
+        { id: 101, nameAR: 'المطعم المركزي — الجامعة', nameFR: 'Restaurant Central' },
+        { id: 102, nameAR: 'مطعم الإقامة قالمي محمد', nameFR: 'Restaurant Résidence' }
+      ],
+      reservations: [
+        { id: 'demo_r1', date_reserve: tomorrowISO, menu_type: 2, depot_ar: 'المطعم المركزي — الجامعة', depot_fr: 'Restaurant Central', idDepot: 101 },
+        { id: 'demo_r2', date_reserve: tomorrowISO, menu_type: 3, depot_ar: 'مطعم الإقامة قالمي محمد', depot_fr: 'Restaurant Résidence', idDepot: 102 }
+      ],
+      apiBuses: [
+        { id: 'demo_b1', code: 'L01', name: 'وسط المدينة — القطب الجامعي', stops: ['ساحة الشهداء', 'حي التفاح', 'القطب الجامعي'], times: ['07:30', '08:15', '09:00', '12:00', '16:30'] },
+        { id: 'demo_b2', code: 'L02', name: 'الإقامة الجامعية — كلية الإعلام الآلي', stops: ['الإقامة قالمي محمد', 'الحي الإداري', 'كلية الإعلام الآلي'], times: ['07:45', '08:30', '13:00', '17:00'] }
+      ]
+    };
+  }
+
   Object.assign(App, {
     APP_VERSION,
     ICONS,
@@ -624,6 +736,7 @@
     computeUserSeed,
     formatMinuteOfDay,
     getAlgeriaNowMinutes,
-    getAutoMealScheduleSlots
+    getAutoMealScheduleSlots,
+    buildDemoData
   });
 })(window);

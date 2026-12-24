@@ -8,63 +8,6 @@
   const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;        // Academic profile & photos cached for 24h
   const SLOW_STUDY_TTL_MS = 6 * 60 * 60 * 1000;      // Timetable, groups, debts, absences cached for 6h
 
-  function spawnSparkleBurst(anchorEl) {
-    if (!anchorEl || typeof document === 'undefined') return;
-    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
-    if (!rect || (!rect.width && !rect.height)) return;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const colors = ['#10B981', '#34D399', '#38BDF8', '#F59E0B', '#6EE7B7', '#BAE6FD'];
-    const wrap = document.createElement('div');
-    wrap.className = 'sparkle-burst';
-    wrap.style.left = `${cx}px`;
-    wrap.style.top = `${cy}px`;
-    for (let i = 0; i < 8; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'sparkle-dot';
-      const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.35 - 0.175);
-      const dist = 24 + Math.random() * 18;
-      dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
-      dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
-      dot.style.background = colors[i % colors.length];
-      wrap.appendChild(dot);
-    }
-    document.body.appendChild(wrap);
-    setTimeout(() => { wrap.remove(); }, 580);
-  }
-  App.spawnSparkleBurst = spawnSparkleBurst;
-
-  function initSnowLayer() {
-    const layer = App.$('snowLayer');
-    if (!layer || layer.childElementCount > 0) return;
-    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const count = 22;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const flake = document.createElement('span');
-      const isCrystal = (i % 5 === 0);
-      flake.className = isCrystal ? 'snowflake is-crystal' : 'snowflake';
-      const size = isCrystal ? (10 + (i % 4) * 2) : (4 + (i % 5) * 1.4);
-      const leftPct = ((i * 37 + 11) % 96) + 2;
-      const durSec = 10 + (i % 7) * 2.1;
-      const delaySec = -((i * 1.9) % durSec);
-      const swayPx = (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 7);
-      const opacity = isCrystal ? 0.52 : (0.45 + (i % 4) * 0.12);
-
-      flake.style.left = `${leftPct}%`;
-      flake.style.setProperty('--sz', `${size.toFixed(1)}px`);
-      flake.style.setProperty('--dur', `${durSec.toFixed(1)}s`);
-      flake.style.setProperty('--delay', `${delaySec.toFixed(1)}s`);
-      flake.style.setProperty('--sway', `${swayPx}px`);
-      flake.style.setProperty('--op', opacity.toFixed(2));
-      if (isCrystal) flake.textContent = '❄';
-      frag.appendChild(flake);
-    }
-    layer.appendChild(frag);
-  }
-
   const T = (s, v) => (global.I18n ? global.I18n.t(s, v) : s);
 
   function closeLoginLangMenu() {
@@ -97,10 +40,6 @@
     }
     if (App.state && App.state.session && App.state.session.token) {
       renderActiveView();
-    }
-    const tgOv = App.$('telegramOverlay');
-    if (tgOv && !tgOv.classList.contains('hidden') && typeof App.openTelegramPopup === 'function') {
-      App.openTelegramPopup();
     }
   }
 
@@ -253,6 +192,10 @@
   async function syncAllData({ silent = true, force = false, manual = false } = {}) {
     const { state, ui, api, showToast } = App;
     if (!state.session || ui.syncInFlight) return;
+    if (state.session.isDemo) {
+      if (!silent) showToast('وضع المعاينة الافتراضي — البيانات تجريبية', 'ok');
+      return;
+    }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       if (!silent) showToast(T('لا يوجد اتصال بالإنترنت حالياً'), 'danger');
       return;
@@ -502,13 +445,11 @@
 
     if (action === 'set-lang') {
       const nextLang = actEl.dataset.val;
-      const fromLoginGlobe = Boolean(actEl.closest('#loginLangWrap'));
       closeLoginLangMenu();
       if (global.I18n && global.I18n.setLang(nextLang)) {
         state.lang = nextLang;
         App.saveState();
         applyLanguageUi();
-        if (fromLoginGlobe) spawnSparkleBurst($('btnLoginLang'));
         if (state.session && state.session.token) {
           syncNativeBackgroundConfig();
           App.scheduleLocalReminders();
@@ -541,7 +482,6 @@
 
     if (action === 'set-accent') {
       state.accent = actEl.dataset.val;
-      spawnSparkleBurst(actEl);
       App.saveState();
       App.applyTheme();
       App.openAccountSheet();
@@ -571,9 +511,6 @@
       if (state.session && state.localNotifEnabled) {
         App.ensureNotifPermission().then(ok => { if (ok) App.scheduleLocalReminders(); });
       }
-      if (state.session && typeof App.maybeShowTelegramPopup === 'function') {
-        App.maybeShowTelegramPopup({ delayMs: 900 });
-      }
       return;
     }
 
@@ -596,6 +533,16 @@
       try {
         const diaId = state.profile && state.profile.dia && state.profile.dia.id;
         if (!diaId) throw new Error(T('بيانات التسجيل غير مكتملة'));
+        if (state.session && state.session.isDemo) {
+          const list = ui.appealTarget.kind === 'cc' ? state.study.cc : state.study.exams;
+          const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(ui.appealTarget.mcId));
+          if (item) item.recoursDemande = true;
+          App.saveState();
+          App.closeSheet();
+          App.renderGrades();
+          showToast(T('تم إرسال الطعن بنجاح'), 'ok');
+          return;
+        }
         await api.submitGradeAppeal(state.session.token, {
           kind: ui.appealTarget.kind,
           diaId,
@@ -709,46 +656,6 @@
       return;
     }
 
-    if (action === 'open-telegram-popup') {
-      App.closeSheet();
-      App.openTelegramPopup();
-      return;
-    }
-
-    if (action === 'join-telegram-channel') {
-      spawnSparkleBurst(actEl);
-      state.telegramJoined = true;
-      state.telegramSnoozeUntil = 0;
-      App.saveState();
-      App.closeTelegramPopup();
-      App.openTelegramChannel();
-      showToast(T('شكراً لانضمامك إلى قناة Progress Plus'), 'ok');
-      return;
-    }
-
-    if (action === 'snooze-telegram-popup') {
-      state.telegramSnoozeUntil = Date.now() + (App.TELEGRAM_SNOOZE_MS || 3 * 24 * 60 * 60 * 1000);
-      App.saveState();
-      App.closeTelegramPopup();
-      return;
-    }
-
-    if (action === 'dismiss-telegram-popup') {
-      state.telegramDismissed = true;
-      App.saveState();
-      App.closeTelegramPopup();
-      return;
-    }
-
-    if (action === 'close-tg-backdrop') {
-      if (e.target === $('telegramOverlay')) {
-        state.telegramSnoozeUntil = Date.now() + (App.TELEGRAM_SNOOZE_MS || 3 * 24 * 60 * 60 * 1000);
-        App.saveState();
-        App.closeTelegramPopup();
-      }
-      return;
-    }
-
     if (action === 'check-app-update') {
       showToast(T('جاري التحقق من التحديثات...'), '');
       await App.checkForAppUpdates({ manual: true });
@@ -794,7 +701,6 @@
       const inheritedDepot = (!ui.manualCustomDepots && unifiedEl && unifiedEl.value) ? unifiedEl.value : (cur.depotId || App.getDefaultDepotId());
       const nextOn = !cur.enabled;
       ui.manualSelection[mId] = { enabled: nextOn, depotId: nextOn ? inheritedDepot : (cur.depotId || App.getDefaultDepotId()) };
-      if (nextOn) spawnSparkleBurst(actEl);
       App.renderMeals();
       return;
     }
@@ -820,7 +726,6 @@
       const inheritedDepot = (!ui.autoCustomDepots && unifiedEl && unifiedEl.value) ? unifiedEl.value : (cur.depotId || App.getDefaultDepotId());
       const nextOn = !cur.enabled;
       state.autoMeals.plan[ui.autoEditDay][mId] = { enabled: nextOn, depotId: nextOn ? inheritedDepot : (cur.depotId || App.getDefaultDepotId()) };
-      if (nextOn) spawnSparkleBurst(actEl);
       App.saveState();
       syncNativeBackgroundConfig();
       App.scheduleLocalReminders();
@@ -876,6 +781,26 @@
       if (!selected.length) { showToast(T('اختر وجبة واحدة على الأقل'), 'danger'); return; }
       btn.disabled = true;
       try {
+        if (state.session && state.session.isDemo) {
+          for (const m of selected) {
+            const depotId = ui.manualSelection[m.id].depotId || defDepot;
+            const depotName = App.getDepotName(depotId);
+            targetDates.forEach((dt) => {
+              state.reservations.push({
+                id: `demo_${Date.now()}_${m.id}_${dt}`,
+                date_reserve: dt,
+                menu_type: m.id,
+                depot_ar: depotName,
+                depot_fr: depotName,
+                idDepot: depotId
+              });
+            });
+          }
+          App.saveState();
+          App.renderMeals();
+          showToast(T(targetDates.length === 1 ? 'تم تأكيد الحجز ({n} يوم)' : 'تم تأكيد الحجز ({n} أيام)', { n: targetDates.length }), 'ok');
+          return;
+        }
         for (const m of selected) {
           const depotId = ui.manualSelection[m.id].depotId || defDepot;
           if (!depotId) throw new Error(T('اختر المطعم أولاً أو اضغط على تحديث المطاعم'));
@@ -897,7 +822,6 @@
         syncNativeBackgroundConfig();
         App.scheduleLocalReminders();
         App.renderMeals();
-        spawnSparkleBurst(btn);
         showToast(T(targetDates.length === 1 ? 'تم تأكيد الحجز ({n} يوم)' : 'تم تأكيد الحجز ({n} أيام)', { n: targetDates.length }), 'ok');
       } catch (err) {
         showToast(err.message || T('فشل الحجز'), 'danger');
@@ -941,18 +865,22 @@
       const ok = await App.askConfirm({ title: T('إلغاء الحجز'), body: T('هل تريد إلغاء حجز هذه الوجبة؟'), confirmLabel: T('إلغاء الحجز'), danger: true });
       if (!ok) return;
       try {
-        await App.withOnouRetry(onouToken => api.deleteReservation({
-          id,
-          onouToken,
-          uuid: state.session.uuid,
-          wilaya: state.profile.wilaya,
-          residence: state.profile.residence,
-          progresToken: state.session.token
-        }));
+        if (!state.session.isDemo) {
+          await App.withOnouRetry(onouToken => api.deleteReservation({
+            id,
+            onouToken,
+            uuid: state.session.uuid,
+            wilaya: state.profile.wilaya,
+            residence: state.profile.residence,
+            progresToken: state.session.token
+          }));
+        }
         state.reservations = (state.reservations || []).filter(r => String(r.id) !== String(id));
         App.saveState();
-        syncNativeBackgroundConfig();
-        App.scheduleLocalReminders();
+        if (!state.session.isDemo) {
+          syncNativeBackgroundConfig();
+          App.scheduleLocalReminders();
+        }
         App.renderMeals();
         showToast(T('تم إلغاء الحجز'), 'ok');
       } catch (err) {
@@ -971,7 +899,6 @@
       if (idx >= 0) state.favBusIds.splice(idx, 1);
       else {
         state.favBusIds.push(id);
-        spawnSparkleBurst(actEl);
       }
       App.saveState();
       App.scheduleLocalReminders();
@@ -1009,15 +936,27 @@
       btn.disabled = true;
       btn.textContent = T('جاري الدخول...');
       try {
+        if (user === '1' && pass === '1' && typeof App.buildDemoData === 'function') {
+          const demo = App.buildDemoData();
+          $('loginPass').value = '';
+          state.session = demo.session;
+          state.profile = demo.profile;
+          state.study = demo.study;
+          state.depots = demo.depots;
+          state.reservations = demo.reservations;
+          state.apiBuses = demo.apiBuses;
+          state.syncMeta = { profileAt: Date.now(), slowStudyAt: Date.now(), depotsAt: Date.now(), lastSyncAt: Date.now() };
+          App.saveState();
+          showAppShell();
+          showToast('تم الدخول بالحساب الافتراضي للمعاينة', 'ok');
+          return;
+        }
         const sess = await api.login(user, pass);
         $('loginPass').value = '';
         state.session = sess;
         App.saveState();
         showAppShell();
         await syncAllData({ silent: true, force: true });
-        if (typeof App.maybeShowTelegramPopup === 'function') {
-          App.maybeShowTelegramPopup({ delayMs: 1200 });
-        }
       } catch (err) {
         showToast(err.message || T('فشل تسجيل الدخول'), 'danger');
       } finally {
@@ -1166,12 +1105,6 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !App.ui.forceUpdateActive) {
       closeLoginLangMenu();
-      const tgOv = App.$('telegramOverlay');
-      if (tgOv && !tgOv.classList.contains('hidden')) {
-        App.state.telegramSnoozeUntil = Date.now() + (App.TELEGRAM_SNOOZE_MS || 3 * 24 * 60 * 60 * 1000);
-        App.saveState();
-        App.closeTelegramPopup();
-      }
       App.closeFullscreenCard();
       App.closeSheet();
     }
@@ -1198,7 +1131,6 @@
     }
     App.applyTheme();
     applyLanguageUi();
-    initSnowLayer();
 
     if (App.state.session && App.state.session.token) {
       await consumeNativeBackgroundUpdates();
@@ -1211,9 +1143,6 @@
       } else {
         if (App.state.localNotifEnabled) {
           App.ensureNotifPermission().then(ok => { if (ok) App.scheduleLocalReminders(); });
-        }
-        if (typeof App.maybeShowTelegramPopup === 'function') {
-          App.maybeShowTelegramPopup({ delayMs: 1600 });
         }
       }
     } else {
@@ -1229,8 +1158,6 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      const snow = App.$('snowLayer');
-      if (snow) snow.classList.toggle('snow-paused', document.hidden);
       if (document.visibilityState === 'visible') {
         if (App.state.session) syncAllData({ silent: true, force: false });
         if (typeof App.checkForAppUpdates === 'function') App.checkForAppUpdates({ manual: false });

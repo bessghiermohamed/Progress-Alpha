@@ -117,8 +117,7 @@ html, body {
 }
 
 body {
-  background-image: radial-gradient(ellipse 85% 42% at 50% -8%, var(--accent-soft), transparent 72%);
-  background-attachment: fixed;
+  background-color: var(--bg);
 }
 
 .hidden { display: none !important; }
@@ -3443,81 +3442,13 @@ body {
 [data-accent="amber"]   { --accent: #F59E0B; --accent-2: #FBBF24; --accent-deep: #B45309; --accent-soft: rgba(245, 158, 11, 0.15); --accent-glow: rgba(245, 158, 11, 0.28); }
 [data-accent="rose"]    { --accent: #F43F5E; --accent-2: #FB7185; --accent-deep: #BE123C; --accent-soft: rgba(244, 63, 94, 0.14);  --accent-glow: rgba(244, 63, 94, 0.28); }
 
-/* Fresh Mint-Ice Ambient Backdrop */
+/* Flat neutral backdrop */
 body {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 90% 42% at 15% -6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%),
-    radial-gradient(ellipse 75% 40% at 92% 18%, rgba(56, 189, 248, 0.12), transparent 65%),
-    radial-gradient(ellipse 70% 35% at 50% 106%, color-mix(in srgb, var(--accent-2) 13%, transparent), transparent 70%);
-  background-attachment: fixed;
+  background-image: none;
 }
 [data-theme="dark"] body {
-  background-image:
-    radial-gradient(ellipse 85% 40% at 18% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(ellipse 70% 35% at 90% 100%, rgba(56, 189, 248, 0.08), transparent 70%);
-}
-
-/* ====== Gentle Falling Snow Layer ====== */
-.snow-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 55;
-}
-.snowflake {
-  position: absolute;
-  top: -20px;
-  width: var(--sz, 6px);
-  height: var(--sz, 6px);
-  border-radius: 50%;
-  opacity: 0;
-  background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 62%, rgba(186, 230, 253, 0) 100%);
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
-  will-change: transform, opacity;
-  animation: snowFall var(--dur, 12s) linear var(--delay, 0s) infinite;
-}
-[data-theme="dark"] .snowflake {
-  background: radial-gradient(circle, #FFFFFF 0%, #E0F2FE 65%, rgba(255, 255, 255, 0) 100%);
-  box-shadow: 0 0 8px rgba(224, 242, 254, 0.55);
-}
-.snowflake.is-crystal {
-  width: auto;
-  height: auto;
-  background: none;
-  box-shadow: none;
-  font-size: var(--sz, 11px);
-  line-height: 1;
-  color: rgba(56, 189, 248, 0.58);
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
-}
-[data-theme="dark"] .snowflake.is-crystal {
-  color: rgba(224, 242, 254, 0.62);
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
-}
-.snow-layer.snow-paused .snowflake {
-  animation-play-state: paused;
-}
-@keyframes snowFall {
-  0% {
-    transform: translate3d(0, -16px, 0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--op, 0.6);
-  }
-  50% {
-    transform: translate3d(var(--sway, 16px), 52vh, 0) rotate(140deg);
-    opacity: var(--op, 0.6);
-  }
-  90% {
-    opacity: var(--op, 0.5);
-  }
-  100% {
-    transform: translate3d(calc(var(--sway, 16px) * -0.5), 104vh, 0) rotate(290deg);
-    opacity: 0;
-  }
+  background-image: none;
 }
 
 /* ====== Topbar (Airy Frosted) ====== */
@@ -4364,79 +4295,8 @@ body {
   color: var(--accent);
   background: var(--accent-soft);
 }
-.nav-item.active svg {
-  animation: navBounce 0.42s var(--ease-spring) both;
-}
-.nav-item.active::after {
-  width: 18px;
-  height: 3px;
-  bottom: 2px;
-}
-
-/* ====== Staggered Playful Entrance & Keyframes ====== */
-.view.active > * {
-  animation: cardStaggerIn 0.36s var(--ease-spring) both;
-}
-.view.active > *:nth-child(1) { animation-delay: 0.02s; }
-.view.active > *:nth-child(2) { animation-delay: 0.07s; }
-.view.active > *:nth-child(3) { animation-delay: 0.12s; }
-.view.active > *:nth-child(4) { animation-delay: 0.17s; }
-.view.active > *:nth-child(5) { animation-delay: 0.22s; }
-
-.plan-card:nth-child(2) { animation-delay: 0.09s; }
-.grade-pill {
-  border-radius: 12px;
-  font-weight: 800;
-  animation: popSpring 0.32s var(--ease-spring) both;
-}
-
-@keyframes mascotFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-9px) rotate(1.2deg); }
-}
-@keyframes booksFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-6px) rotate(-1.5deg); }
-}
-@keyframes pulseAura {
-  0%, 100% { transform: scale(0.95); opacity: 0.7; }
-  50%      { transform: scale(1.07); opacity: 1; }
-}
-@keyframes navBounce {
-  0%   { transform: scale(0.82) translateY(3px); }
-  55%  { transform: scale(1.18) translateY(-3px); }
-  100% { transform: scale(1.06) translateY(-1.5px); }
-}
-@keyframes cardStaggerIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Interactive Tap Sparkle Burst */
-.sparkle-burst {
-  position: fixed;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  z-index: 200;
-}
-.sparkle-dot {
-  position: absolute;
-  left: -3.5px;
-  top: -3.5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  animation: sparkleFly 0.54s cubic-bezier(.16, 1, .3, 1) forwards;
-}
-@keyframes sparkleFly {
-  0%   { transform: translate(0, 0) scale(1.1); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
-}
-
 /* Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
-  .snow-layer { display: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

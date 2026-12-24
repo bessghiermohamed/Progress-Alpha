@@ -214,7 +214,9 @@
               });
               if (!proxyRes.ok) {
                 const errJson = await proxyRes.json().catch(() => ({}));
-                throw new Error(errJson.error || `HTTP ${proxyRes.status}`);
+                const proxyErr = new Error(errJson.error || `HTTP ${proxyRes.status}`);
+                if (errJson.code) proxyErr.code = errJson.code;
+                throw proxyErr;
               }
               const wrapped = await proxyRes.json();
               status = Number(wrapped.status || 0);
@@ -225,8 +227,15 @@
             }
           }
         } catch (err) {
+          const isUnreachable = err && (err.code === 'UPSTREAM_TIMEOUT' || err.code === 'UPSTREAM_UNREACHABLE');
           const detail = (err && (err.message || err.errorMessage)) ? String(err.message || err.errorMessage) : T('تعذّر الاتصال');
-          throw new Error(T('تعذّر الاتصال بالخادم: {detail}', { detail }));
+          const wrappedErr = new Error(
+            isUnreachable
+              ? T('خوادم الوزارة (MESRS/ONOU) لا تستجيب من خادم المعاينة السحابي — تعمل مباشرة من التطبيق المثبّت (APK) في الجزائر')
+              : T('تعذّر الاتصال بالخادم: {detail}', { detail })
+          );
+          if (err && err.code) wrappedErr.code = err.code;
+          throw wrappedErr;
         }
 
         if (status < 200 || status >= 300) {
@@ -251,7 +260,8 @@
 
       if (dedupeKey) {
         this._inFlightGets.set(dedupeKey, exec);
-        exec.finally(() => { this._inFlightGets.delete(dedupeKey); });
+        const cleanup = () => { this._inFlightGets.delete(dedupeKey); };
+        exec.then(cleanup, cleanup);
       }
       return exec;
     }
@@ -261,22 +271,29 @@
       if (!force && this._configFetchedAt && (Date.now() - this._configFetchedAt) < CONFIG_TTL_MS) {
         return {};
       }
+      if (this._configCooldownUntil && Date.now() < this._configCooldownUntil) {
+        return {};
+      }
       try {
         const cfg = await this.request('GET', `${WEBETU_INFOS}/configuration`);
         if (cfg && cfg.urlApiOnou) this.onouBase = ensureApiSuffix(cfg.urlApiOnou, DEFAULT_ONOU_BASE);
         if (cfg && cfg.urlApiTrans) this.busBase = ensureApiSuffix(cfg.urlApiTrans, DEFAULT_BUS_BASE);
         this._configFetchedAt = Date.now();
+        this._configCooldownUntil = 0;
         return cfg || {};
-      } catch (_) {
+      } catch (err) {
         this.onouBase = DEFAULT_ONOU_BASE;
         this.busBase = DEFAULT_BUS_BASE;
+        if (err && (err.code === 'UPSTREAM_TIMEOUT' || err.code === 'UPSTREAM_UNREACHABLE')) {
+          this._configCooldownUntil = Date.now() + 60 * 1000;
+        }
         return {};
       }
     }
 
     async login(username, password) {
       const T = (s, v) => (global.I18n ? global.I18n.t(s, v) : s);
-      await this.fetchConfig(true);
+      await this.fetchConfig(false);
       const data = await this.request('POST', `${WEBETU_BASE}/api/authentication/v1/`, {
         payload: { username: String(username).trim(), password: String(password) }
       });

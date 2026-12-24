@@ -68,7 +68,7 @@ app.post('/api/proxy', async (req, res) => {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
     const fetchOpts = {
@@ -88,9 +88,17 @@ app.post('/api/proxy', async (req, res) => {
       data: rawText
     });
   } catch (err) {
-    const isAbort = err && err.name === 'AbortError';
-    res.status(isAbort ? 504 : 502).json({
-      error: isAbort ? 'Upstream request timed out' : 'Upstream connection failed'
+    const causeCode = (err && err.cause && err.cause.code) || (err && err.code) || '';
+    const isTimeout =
+      (err && err.name === 'AbortError') ||
+      causeCode === 'UND_ERR_CONNECT_TIMEOUT' ||
+      causeCode === 'ETIMEDOUT';
+    res.status(isTimeout ? 504 : 502).json({
+      code: isTimeout ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNREACHABLE',
+      host: targetUrl.hostname,
+      error: isTimeout
+        ? `Upstream server (${targetUrl.hostname}) timed out`
+        : `Upstream server (${targetUrl.hostname}) is unreachable`
     });
   } finally {
     clearTimeout(timeout);

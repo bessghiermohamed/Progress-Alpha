@@ -57,7 +57,7 @@
             <div class="pg-hero-sub">${escapeHtml(slide2Sub)}</div>
           </div>
           <div class="pg-hero-logo">
-            <img src="${etabLogo}" alt="" width="72" height="66" />
+            <img src="${etabLogo}" alt="" width="88" height="88" />
           </div>
         </div>
       `;

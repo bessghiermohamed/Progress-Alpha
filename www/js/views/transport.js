@@ -95,6 +95,10 @@
       renderTransport();
       return;
     }
+    if (App.state.session && App.state.session.isDemo) {
+      renderTransport();
+      return;
+    }
     ui.busSearching = true;
     renderTransport();
     try {
@@ -116,6 +120,10 @@
     const { $, ui, api, showToast } = App;
     const info = typeof App.getStudentWilayaInfo === 'function' ? App.getStudentWilayaInfo() : null;
     if (!info || ui.busSearching) return;
+    if (App.state.session && App.state.session.isDemo) {
+      renderTransport();
+      return;
+    }
 
     const wName = pick(info.ar, info.fr);
     ui.wilayaBusAutoTried = true;

@@ -308,6 +308,11 @@
   async function syncMealsData({ silent = true, forceDepots = false } = {}) {
     const { state, ui, api, showToast } = App;
     if (!state.session || !state.profile) return;
+    if (state.session.isDemo) {
+      if (!silent) showToast('تم تحديث المطاعم التجريبية', 'ok');
+      if (ui.activeTab === 'meals') renderMeals();
+      return;
+    }
     if (ui.depotsLoading) return;
     if (!silent && lastMealsSyncAt && (Date.now() - lastMealsSyncAt) < MEALS_MANUAL_COOLDOWN_MS) {
       showToast(T('تم تحديث المطاعم للتو، انتظر بضع ثوانٍ'), '');
@@ -378,6 +383,10 @@
     const { state, api, MEALS, getAlgeriaToday, formatDateISO, addDays, showToast } = App;
     if (!state.session || !state.profile || (state.profile.wilaya == null && state.profile.residence == null)) {
       if (!silent) showToast(T('خدمة الإطعام غير متاحة لهذا الحساب'), 'danger');
+      return;
+    }
+    if (state.session.isDemo) {
+      if (!silent) showToast('تم تنفيذ المعاينة الافتراضية للحجز التلقائي', 'ok');
       return;
     }
     if (!state.depots.length) {

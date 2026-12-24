@@ -33,6 +33,7 @@
     // Navigation & Topbar
     'التنقل الرئيسي': { fr: 'Navigation principale', en: 'Main navigation' },
     'الرئيسية': { fr: 'Accueil', en: 'Home' },
+    'بوابة الطالب': { fr: 'Portail étudiant', en: 'Student Portal' },
     'بطاقاتي': { fr: 'Mes cartes', en: 'Cards' },
     'حسابي': { fr: 'Mon compte', en: 'My account' },
 

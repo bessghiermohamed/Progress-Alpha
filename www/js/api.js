@@ -199,13 +199,26 @@
             }
           } else {
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 22000) : null;
             try {
-              const opts = { method: upperMethod, headers, ...(ctrl ? { signal: ctrl.signal } : {}) };
-              if (payload !== null && upperMethod !== 'GET') opts.body = bodyStr;
-              const res = await fetch(finalUrl, opts);
-              status = res.status;
-              rawText = await res.text();
+              const proxyRes = await fetch('/api/proxy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  method: upperMethod,
+                  url: finalUrl,
+                  headers,
+                  body: (payload !== null && upperMethod !== 'GET') ? bodyStr : null
+                }),
+                ...(ctrl ? { signal: ctrl.signal } : {})
+              });
+              if (!proxyRes.ok) {
+                const errJson = await proxyRes.json().catch(() => ({}));
+                throw new Error(errJson.error || `HTTP ${proxyRes.status}`);
+              }
+              const wrapped = await proxyRes.json();
+              status = Number(wrapped.status || 0);
+              rawText = typeof wrapped.data === 'string' ? wrapped.data : JSON.stringify(wrapped.data ?? '');
               try { parsed = rawText ? JSON.parse(rawText) : null; } catch (_) { parsed = rawText; }
             } finally {
               if (timer) clearTimeout(timer);

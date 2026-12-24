@@ -43,6 +43,9 @@
       const domaine = info.displayDomaine !== '—' ? info.displayDomaine : '';
       const slide2Title = filiere || domaine || T('التخصص والمسار الأكاديمي');
       const slide2Sub = [info.displayNiveau, info.year].filter(Boolean).join(' · ') || T('أكمل بياناتك من تبويب حسابي');
+      const etabLogo = (App.state.profile && App.isSafeImg(App.state.profile.etabLogoBase64))
+        ? App.state.profile.etabLogoBase64
+        : 'assets/ui/uni-logo.svg';
       heroEl.innerHTML = `
         <div class="pg-hero" data-action="open-account" data-active-slide="${heroSlide}" role="button" tabindex="0" aria-label="${escapeHtml(T('حساب الطالب'))}">
           <div class="pg-hero-copy pg-slide-0">
@@ -54,7 +57,7 @@
             <div class="pg-hero-sub">${escapeHtml(slide2Sub)}</div>
           </div>
           <div class="pg-hero-logo">
-            <img src="assets/ui/uni-logo.svg" alt="" width="72" height="66" />
+            <img src="${etabLogo}" alt="" width="72" height="66" />
           </div>
         </div>
       `;

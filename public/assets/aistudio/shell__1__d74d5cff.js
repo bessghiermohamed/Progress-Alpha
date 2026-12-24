@@ -1,0 +1,320 @@
+/* i18n dictionary: App Shell, Login, Settings, Sheets, Main toasts & State */
+(function (global) {
+  'use strict';
+  if (!global.I18n) return;
+
+  global.I18n.register({
+    // Login & Brand
+    'تركيز يومي، دراسة أذكى': {
+      fr: 'Focus quotidien, études plus futées',
+      en: 'Daily focus, smarter study'
+    },
+    'نقاطك، حصصك، وجباتك، ونقلك الجامعي في مكان واحد ممتع ومنظّم': {
+      fr: 'Notes, cours, repas et transport universitaire réunis en un seul espace clair',
+      en: 'Grades, classes, meals, and campus transport all in one clean place'
+    },
+    'رقم التسجيل': { fr: 'Numéro d’inscription', en: 'Registration number' },
+    'كلمة المرور': { fr: 'Mot de passe', en: 'Password' },
+    'أقرّ بأن التطبيق غير رسمي ومن تطوير طرف ثالث، وأوافق على': {
+      fr: 'Je reconnais que cette application est non officielle (tiers) et j’accepte la',
+      en: 'I acknowledge this is an unofficial third-party app and agree to the'
+    },
+    'سياسة التطبيق وإخلاء المسؤولية': {
+      fr: 'Politique de l’application & avertissement',
+      en: 'App Policy & Disclaimer'
+    },
+    'تسجيل الدخول': { fr: 'Se connecter', en: 'Sign in' },
+    'جاري الدخول...': { fr: 'Connexion...', en: 'Signing in...' },
+    'تطبيق غير رسمي غير تابع لوزارة التعليم العالي والبحث العلمي أو الديوان الوطني للخدمات الجامعية.': {
+      fr: 'Application non officielle, non affiliée au MESRS ni à l’ONOU.',
+      en: 'Unofficial app, not affiliated with the Ministry of Higher Education (MESRS) or ONOU.'
+    },
+
+    // Navigation & Topbar
+    'التنقل الرئيسي': { fr: 'Navigation principale', en: 'Main navigation' },
+    'الرئيسية': { fr: 'Accueil', en: 'Home' },
+    'بوابة الطالب': { fr: 'Portail étudiant', en: 'Student Portal' },
+    'بطاقاتي': { fr: 'Mes cartes', en: 'Cards' },
+    'حسابي': { fr: 'Mon compte', en: 'My account' },
+
+    // Official home tiles
+    'الجدول الزمني': { fr: 'Emploi du temps', en: 'Timetable' },
+    'الجدول الزمني للامتحانات': { fr: 'Calendrier des examens', en: 'Exam timetable' },
+    'التقييم المستمر': { fr: 'Contrôle continu', en: 'Continuous assessment' },
+    'كشف النقاط': { fr: 'Relevé de notes', en: 'Transcript' },
+    'عطلة أكاديمية': { fr: 'Vacances académiques', en: 'Academic vacation' },
+    'الغيابات والإفصاحات': { fr: 'Absences et divulgations', en: 'Absences & disclosures' },
+    'خدمات أخرى': { fr: 'Autres services', en: 'More services' },
+    'التربة الإلكترونية': { fr: 'Plateforme e-learning', en: 'E-learning platform' },
+    'المجموعة والمفوض': { fr: 'Groupe et délégué', en: 'Group & delegate' },
+    'علامات الامتحانات': { fr: 'Notes des examens', en: 'Exam marks' },
+    'النسبة المئوية للمقاييس': { fr: 'Pourcentage des modules', en: 'Module percentages' },
+    'الدين': { fr: 'Dette', en: 'Debt' },
+    'تسجيلاتي': { fr: 'Mes inscriptions', en: 'My registrations' },
+    'خدمات جامعية': { fr: 'Services universitaires', en: 'University services' },
+    'الدراسة': { fr: 'Études', en: 'Study' },
+    'الإطعام': { fr: 'Restauration', en: 'Meals' },
+    'النقل': { fr: 'Transport', en: 'Transport' },
+    'تحديث البيانات': { fr: 'Actualiser les données', en: 'Refresh data' },
+    'الإشعارات': { fr: 'Notifications', en: 'Notifications' },
+    'الحساب': { fr: 'Compte', en: 'Account' },
+    'إغلاق': { fr: 'Fermer', en: 'Close' },
+    'ملء الشاشة': { fr: 'Plein écran', en: 'Fullscreen' },
+
+    // Home static
+    'برنامج اليوم': { fr: 'Programme du jour', en: 'Today’s schedule' },
+    'عرض الكل': { fr: 'Tout voir', en: 'See all' },
+    'نظرة سريعة': { fr: 'Aperçu rapide', en: 'Quick overview' },
+
+    // Home service sheets
+    'منصة التربة الإلكترونية غير مدمجة بعد في هذه النسخة. يمكنك متابعة دراستك ونقاطك وجدولك من أقسام التطبيق أدناه.': {
+      fr: 'La plateforme e-learning n’est pas encore intégrée dans cette version. Vous pouvez suivre vos études, notes et emploi du temps dans les sections de l’application ci-dessous.',
+      en: 'The e-learning platform is not integrated in this version yet. You can follow your studies, grades and timetable in the app sections below.'
+    },
+    'عرض النقاط': { fr: 'Voir les notes', en: 'View grades' },
+    'لا تتوفر بيانات عطلة أكاديمية في النسخة الحالية. ستجد الجدول الزمني للحصص والامتحانات في قسم الدراسة.': {
+      fr: 'Aucune donnée de vacances académiques dans cette version. Les emplois du temps des cours et examens se trouvent dans la section Études.',
+      en: 'No academic vacation data in the current version. Class and exam timetables are in the Study section.'
+    },
+    'فتح الجدول الزمني': { fr: 'Ouvrir l’emploi du temps', en: 'Open timetable' },
+    'بيانات الغيابات والإفصاحات غير مدمجة في هذه النسخة. يمكنك متابعة وضعيتك الدراسية والتسجيلات من قسم الوضعية.': {
+      fr: 'Les données d’absences et de divulgations ne sont pas intégrées dans cette version. Suivez votre statut et vos inscriptions dans la section Statut.',
+      en: 'Absences and disclosures data is not integrated in this version. Track your status and registrations in the Status section.'
+    },
+    'فتح الوضعية': { fr: 'Ouvrir le statut', en: 'Open status' },
+    'النقاط والامتحانات': { fr: 'Notes et examens', en: 'Grades & exams' },
+    'الكشف والديون': { fr: 'Relevé et dettes', en: 'Transcript & debts' },
+    'الوضعية والتسجيلات': { fr: 'Statut et inscriptions', en: 'Status & registrations' },
+    'بطاقاتي الرسمية': { fr: 'Mes cartes officielles', en: 'My official cards' },
+    'حساب الطالب': { fr: 'Compte étudiant', en: 'Student account' },
+    'جامعة ابن خلدون تيارت': { fr: 'Université Ibn Khaldoun Tiaret', en: 'Ibn Khaldoun University of Tiaret' },
+
+    // Study static
+    'النقاط': { fr: 'Notes', en: 'Grades' },
+    'الكشف': { fr: 'Relevé', en: 'Transcript' },
+    'التوقيت': { fr: 'Emploi', en: 'Schedule' },
+    'الوضعية': { fr: 'Statut', en: 'Status' },
+    'الامتحانات': { fr: 'Examens', en: 'Exams' },
+    'المراقبة المستمرة': { fr: 'Contrôle continu', en: 'Continuous assessment' },
+    'محاكي الاستدراك والنجاح': { fr: 'Simulateur de moyenne et rattrapage', en: 'GPA & Retake Simulator' },
+    'الحصص': { fr: 'Cours', en: 'Classes' },
+    'تصدير لشاشة القفل': { fr: 'Exporter pour l’écran de verrouillage', en: 'Export for lockscreen' },
+    'حصة': { fr: 'Cours', en: 'Class' },
+    'مساعد ملف المنحة الجامعية (PDF)': { fr: 'Assistant dossier de bourse (PDF)', en: 'Scholarship File Helper (PDF)' },
+    'اجمع صور وثائق المنحة في ملف PDF واحد مضغوط وجاهز لـ PROGRES': {
+      fr: 'Assemblez vos justificatifs en un seul PDF compressé prêt pour PROGRES',
+      en: 'Combine your scholarship documents into one compressed PDF ready for PROGRES'
+    },
+    'تجهيز ملف المنحة PDF': { fr: 'Préparer le dossier PDF', en: 'Build Scholarship PDF' },
+
+    // Meals static
+    'حجز يدوي': { fr: 'Réservation manuelle', en: 'Manual booking' },
+    'حجز تلقائي': { fr: 'Auto-réservation', en: 'Auto booking' },
+    'تحديث المطاعم': { fr: 'Actualiser les restaurants', en: 'Refresh restaurants' },
+    '1. اختر الأيام': { fr: '1. Choisissez les jours', en: '1. Pick days' },
+    '2. اختر الوجبات': { fr: '2. Choisissez les repas', en: '2. Pick meals' },
+    'تأكيد الحجز': { fr: 'Confirmer la réservation', en: 'Confirm booking' },
+    'الحجز التلقائي': { fr: 'Réservation automatique', en: 'Auto booking' },
+    'متوقف': { fr: 'Désactivé', en: 'Paused' },
+    'مفعّل': { fr: 'Activé', en: 'Active' },
+    'مدة الدفعة': { fr: 'Taille du lot', en: 'Batch length' },
+    'وقت التجديد': { fr: 'Renouvellement', en: 'Renewal trigger' },
+    'البرنامج الأسبوعي': { fr: 'Programme hebdomadaire', en: 'Weekly plan' },
+    'نسخ لأحد–خميس': { fr: 'Copier Dim–Jeu', en: 'Copy Sun–Thu' },
+    'لكل الأسبوع': { fr: 'Toute la semaine', en: 'Whole week' },
+    'حجز الدفعة الآن': { fr: 'Réserver le lot maintenant', en: 'Book batch now' },
+    'حجوزاتي': { fr: 'Mes réservations', en: 'My reservations' },
+
+    // Meals names
+    'فطور الصباح': { fr: 'Petit-déjeuner', en: 'Breakfast' },
+    'فطور': { fr: 'Petit-déj.', en: 'Breakfast' },
+    'وجبة الغداء': { fr: 'Déjeuner', en: 'Lunch' },
+    'غداء': { fr: 'Déjeuner', en: 'Lunch' },
+    'وجبة العشاء': { fr: 'Dîner', en: 'Dinner' },
+    'عشاء': { fr: 'Dîner', en: 'Dinner' },
+    'مطعم جامعي': { fr: 'Restaurant universitaire', en: 'Campus restaurant' },
+    'مطعم #{id}': { fr: 'Restaurant #{id}', en: 'Restaurant #{id}' },
+
+    // Transport static
+    'ابحث عن خط أو محطة...': { fr: 'Rechercher une ligne ou un arrêt...', en: 'Search a line or stop...' },
+    'بحث': { fr: 'Chercher', en: 'Search' },
+    'الكل': { fr: 'Toutes', en: 'All' },
+    'المحفوظة': { fr: 'Favoris', en: 'Saved' },
+    'خط': { fr: 'Ligne', en: 'Line' },
+
+    // Common & State helpers
+    'تأكيد': { fr: 'Confirmer', en: 'Confirm' },
+    'إلغاء': { fr: 'Annuler', en: 'Cancel' },
+    'حفظ': { fr: 'Enregistrer', en: 'Save' },
+    'مسح': { fr: 'Effacer', en: 'Clear' },
+    'اليوم': { fr: 'Aujourd’hui', en: 'Today' },
+    'غداً': { fr: 'Demain', en: 'Tomorrow' },
+    'طالب': { fr: 'Étudiant', en: 'Student' },
+    'طالب جامعي': { fr: 'Étudiant universitaire', en: 'University student' },
+    'الجامعة': { fr: 'Université', en: 'University' },
+    'المعدل': { fr: 'Moyenne', en: 'Average' },
+
+    // Settings sheet
+    'المظهر': { fr: 'Apparence', en: 'Appearance' },
+    'اللغة': { fr: 'Langue', en: 'Language' },
+    'الوضع': { fr: 'Thème', en: 'Theme' },
+    'داكن': { fr: 'Sombre', en: 'Dark' },
+    'فاتح': { fr: 'Clair', en: 'Light' },
+    'اللون الرئيسي': { fr: 'Couleur principale', en: 'Accent color' },
+    'تنبيهات الهاتف': { fr: 'Notifications du téléphone', en: 'Phone notifications' },
+    'تعمل في الخلفية للنقاط، الامتحانات، الحصص والإطعام': {
+      fr: 'Fonctionnent en arrière-plan pour les notes, examens, cours et repas',
+      en: 'Run in the background for grades, exams, classes, and meals'
+    },
+    'تذكير قبل بداية الحصة': { fr: 'Rappel avant le cours', en: 'Reminder before class' },
+    'قبل ساعة': { fr: '1 heure avant', en: '1 hour before' },
+    'قبل {n} دقيقة': { fr: '{n} min avant', en: '{n} min before' },
+    '5 د': { fr: '5 min', en: '5m' },
+    '10 د': { fr: '10 min', en: '10m' },
+    '15 د': { fr: '15 min', en: '15m' },
+    '30 د': { fr: '30 min', en: '30m' },
+    'ساعة': { fr: '1 h', en: '1h' },
+    'إذن الإشعارات': { fr: 'Autorisation notifications', en: 'Notification permission' },
+    'جاري الفحص...': { fr: 'Vérification...', en: 'Checking...' },
+    'مسموح': { fr: 'Autorisé', en: 'Allowed' },
+    'مرفوض': { fr: 'Refusé', en: 'Denied' },
+    'غير محدد': { fr: 'Non défini', en: 'Not set' },
+    'متصفح': { fr: 'Navigateur', en: 'Browser' },
+    'أدوات الطالب': { fr: 'Outils étudiant', en: 'Student tools' },
+    'مساعد ملف المنحة (PDF)': { fr: 'Assistant dossier bourse (PDF)', en: 'Scholarship PDF Helper' },
+    'جمع وضغط صور الوثائق في ملف PDF واحد': {
+      fr: 'Regrouper et compresser vos justificatifs en un seul PDF',
+      en: 'Merge and compress document photos into a single PDF'
+    },
+    'الدعم والمعلومات': { fr: 'Aide et informations', en: 'Support & Info' },
+    'التحقق من التحديثات': { fr: 'Vérifier les mises à jour', en: 'Check for updates' },
+    'الإصدار الحالي v{v}': { fr: 'Version actuelle v{v}', en: 'Current version v{v}' },
+    'التبليغ عن مشكلة أو اقتراح': { fr: 'Signaler un bug ou suggérer', en: 'Report a bug or suggest' },
+    'نسخ البريد الإلكتروني': { fr: 'Copier l’adresse e-mail', en: 'Copy email address' },
+    'نسخ البريد': { fr: 'Copier l’e-mail', en: 'Copy email' },
+    'تطبيق مستقل (طرف ثالث)': { fr: 'Application indépendante (tiers)', en: 'Independent third-party app' },
+    'تسجيل الخروج': { fr: 'Déconnexion', en: 'Log out' },
+
+    // Policy sheet
+    'طرف ثالث': { fr: 'Tiers', en: 'Third-party' },
+    'تطبيق Progress Alpha مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).': {
+      fr: 'Progress Alpha est développée de manière indépendante par un tiers. Ce n’est pas une application officielle et elle n’est en aucun cas affiliée au MESRS ni à l’ONOU.',
+      en: 'Progress Alpha is independently developed by a third party. It is not an official app and is not affiliated with MESRS or ONOU.'
+    },
+    'طبيعة التطبيق': { fr: 'Nature de l’application', en: 'About the app' },
+    'يُعد هذا التطبيق واجهة بديلة مساعدة لتسهيل وصول الطالب إلى خدماته الجامعية اليومية، ولا يمثّل أي جهة حكومية أو رسمية.': {
+      fr: 'Cette application est une interface alternative facilitant l’accès quotidien aux services universitaires et ne représente aucune institution officielle.',
+      en: 'This app is an alternative helper interface for daily university services and does not represent any government or official body.'
+    },
+    'الخصوصية وأمان البيانات': { fr: 'Confidentialité & sécurité', en: 'Privacy & Data Security' },
+    'يتصل التطبيق مباشرة وعبر اتصال مشفّر (HTTPS) بالخوادم الرسمية المعتمدة فقط (*.mesrs.dz و *.onou.dz). لا يتم إرسال أو جمع كلمة المرور أو بياناتك الشخصية على أي خادم خارجي، وتُحفظ الجلسة مشفّرة محلياً على جهازك فقط.': {
+      fr: 'L’application communique directement en HTTPS uniquement avec les serveurs officiels (*.mesrs.dz et *.onou.dz). Aucun mot de passe ni donnée personnelle n’est envoyé ailleurs ; votre session est chiffrée localement sur votre appareil.',
+      en: 'The app connects directly over HTTPS only to official servers (*.mesrs.dz and *.onou.dz). Your password and personal data are never sent to external servers, and your session is stored encrypted on your device only.'
+    },
+    'إخلاء المسؤولية': { fr: 'Clause de non-responsabilité', en: 'Disclaimer' },
+    'تبقى المعلومات والنتائج والقرارات المنشورة عبر المنصة الرسمية والمصالح الجامعية هي المرجع المعتمد وحده. استخدامك للتطبيق يعني تفهّمك وموافقتك على هذه السياسة.': {
+      fr: 'Les informations, notes et décisions publiées sur la plateforme officielle et par l’administration restent la seule référence valide. L’utilisation de l’application vaut acceptation de cette politique.',
+      en: 'Information, grades, and decisions published on the official platform and by your university remain the sole authoritative source. Using this app means you understand and agree to this policy.'
+    },
+    'أفهم وأوافق': { fr: 'Je comprends et j’accepte', en: 'I understand and agree' },
+    'موافق': { fr: 'D’accord', en: 'OK' },
+
+    // Notifications, Appeal, Add Class, Add Bus sheets
+    'لا توجد إشعارات جديدة': { fr: 'Aucune nouvelle notification', en: 'No new notifications' },
+    'تقديم طعن': { fr: 'Déposer un recours', en: 'Submit appeal' },
+    'مراقبة مستمرة': { fr: 'Contrôle continu', en: 'Continuous assessment' },
+    'امتحان': { fr: 'Examen', en: 'Exam' },
+    'خطأ في رصد النقطة': { fr: 'Erreur de saisie de la note', en: 'Grade entry error' },
+    'غياب النقطة': { fr: 'Note absente', en: 'Missing grade' },
+    'إرسال الطعن': { fr: 'Envoyer le recours', en: 'Submit appeal' },
+    'إضافة حصة': { fr: 'Ajouter un cours', en: 'Add class' },
+    'اسم المقياس': { fr: 'Nom du module', en: 'Module name' },
+    'اليوم': { fr: 'Jour', en: 'Day' },
+    'النوع': { fr: 'Type', en: 'Type' },
+    'محاضرة': { fr: 'Cours', en: 'Lecture' },
+    'البداية': { fr: 'Début', en: 'Start' },
+    'القاعة': { fr: 'Salle', en: 'Room' },
+    'إضافة خط نقل': { fr: 'Ajouter une ligne de bus', en: 'Add bus line' },
+    'الرمز': { fr: 'Code', en: 'Code' },
+    'اسم الخط': { fr: 'Nom de la ligne', en: 'Line name' },
+    'المحطات (مفصولة بفاصلة)': { fr: 'Arrêts (séparés par une virgule)', en: 'Stops (comma-separated)' },
+    'الأوقات (مثال: 07:30, 08:15)': { fr: 'Horaires (ex : 07:30, 08:15)', en: 'Times (e.g. 07:30, 08:15)' },
+
+    // Main toasts & dialogs
+    'لا يوجد اتصال بالإنترنت حالياً': { fr: 'Aucune connexion Internet actuellement', en: 'No internet connection right now' },
+    'البيانات محدّثة للتو — انتظر بضع ثوانٍ': { fr: 'Données déjà à jour — patientez quelques secondes', en: 'Already refreshed — wait a few seconds' },
+    'تم تحديث البيانات بنجاح': { fr: 'Données mises à jour', en: 'Data refreshed successfully' },
+    'انتهت الجلسة، يرجى إعادة الدخول': { fr: 'Session expirée, veuillez vous reconnecter', en: 'Session expired, please sign in again' },
+    'تعذّر تحديث البيانات': { fr: 'Impossible d’actualiser les données', en: 'Could not refresh data' },
+    'هل تريد تسجيل الخروج ومسح بيانات الجلسة من الجهاز؟': {
+      fr: 'Voulez-vous vous déconnecter et effacer la session de cet appareil ?',
+      en: 'Log out and clear session data from this device?'
+    },
+    'خروج': { fr: 'Déconnexion', en: 'Log out' },
+    'بيانات التسجيل غير مكتملة': { fr: 'Données d’inscription incomplètes', en: 'Incomplete registration data' },
+    'تم إرسال الطعن بنجاح': { fr: 'Recours envoyé avec succès', en: 'Appeal submitted successfully' },
+    'تعذّر إرسال الطعن': { fr: 'Échec de l’envoi du recours', en: 'Failed to submit appeal' },
+    'مقياس {n}': { fr: 'Module {n}', en: 'Module {n}' },
+    'الامتحان': { fr: 'Examen', en: 'Exam' },
+    'المراقبة CC': { fr: 'CC', en: 'CC' },
+    'المعامل': { fr: 'Coef.', en: 'Coef.' },
+    'تنبيه: تبقّى لك غياب واحد فقط قبل الإقصاء': {
+      fr: 'Attention : il ne vous reste qu’une seule absence avant l’exclusion',
+      en: 'Heads up: only 1 absence left before exclusion'
+    },
+    'تحذير: بلغت 3 غيابات في هذا المقياس': {
+      fr: 'Alerte : vous avez atteint 3 absences dans ce module',
+      en: 'Warning: you reached 3 absences in this module'
+    },
+    'سيصلك التذكير قبل ساعة من الحصة': { fr: 'Rappel programmé 1 heure avant le cours', en: 'Reminder set to 1 hour before class' },
+    'سيصلك التذكير قبل {n} دقيقة من الحصة': { fr: 'Rappel programmé {n} min avant le cours', en: 'Reminder set to {n} min before class' },
+    'مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress Alpha:\n': {
+      fr: 'Bonjour,\n\nJe souhaite partager la remarque ou suggestion suivante sur Progress Alpha :\n',
+      en: 'Hello,\n\nI would like to share the following feedback or suggestion for Progress Alpha:\n'
+    },
+    'تم نسخ البريد: {email}': { fr: 'E-mail copié : {email}', en: 'Email copied: {email}' },
+    'البريد: {email}': { fr: 'E-mail : {email}', en: 'Email: {email}' },
+    'جاري التحقق من التحديثات...': { fr: 'Vérification des mises à jour...', en: 'Checking for updates...' },
+    'افتح إعدادات التطبيق ← المنبهات والتذكيرات': {
+      fr: 'Ouvrez Paramètres de l’app → Alarmes et rappels',
+      en: 'Open App Settings → Alarms & reminders'
+    },
+    'افتح إعدادات الهاتف ← التطبيقات ← Progress Alpha ← المنبهات والتذكيرات': {
+      fr: 'Ouvrez Paramètres → Applications → Progress Alpha → Alarmes et rappels',
+      en: 'Open Settings → Apps → Progress Alpha → Alarms & reminders'
+    },
+    'خدمة الإطعام غير متاحة لهذا الحساب': { fr: 'Restauration indisponible pour ce compte', en: 'Meal service is unavailable for this account' },
+    'اختر وجبة واحدة على الأقل': { fr: 'Sélectionnez au moins un repas', en: 'Select at least one meal' },
+    'اختر المطعم أولاً أو اضغط على تحديث المطاعم': {
+      fr: 'Choisissez d’abord un restaurant ou actualisez la liste',
+      en: 'Pick a restaurant first or tap refresh restaurants'
+    },
+    'تم تأكيد الحجز ({n} يوم)': { fr: 'Réservation confirmée ({n} jour)', en: 'Booking confirmed ({n} day)' },
+    'تم تأكيد الحجز ({n} أيام)': { fr: 'Réservation confirmée ({n} jours)', en: 'Booking confirmed ({n} days)' },
+    'فشل الحجز': { fr: 'Échec de la réservation', en: 'Booking failed' },
+    'تم نسخ البرنامج': { fr: 'Programme copié', en: 'Schedule copied' },
+    'تذكرة الوجبة': { fr: 'Ticket de repas', en: 'Meal ticket' },
+    'إلغاء الحجز': { fr: 'Annuler la réservation', en: 'Cancel booking' },
+    'هل تريد إلغاء حجز هذه الوجبة؟': { fr: 'Voulez-vous annuler ce repas ?', en: 'Cancel this meal reservation?' },
+    'تم إلغاء الحجز': { fr: 'Réservation annulée', en: 'Reservation cancelled' },
+    'تعذّر إلغاء الحجز': { fr: 'Impossible d’annuler la réservation', en: 'Could not cancel reservation' },
+    'أدخل رقم التسجيل وكلمة المرور': { fr: 'Saisissez le numéro d’inscription et le mot de passe', en: 'Enter your registration number and password' },
+    'يرجى الموافقة على سياسة التطبيق أولاً': { fr: 'Veuillez d’abord accepter la politique de l’application', en: 'Please accept the app policy first' },
+    'فشل تسجيل الدخول': { fr: 'Échec de la connexion', en: 'Sign-in failed' },
+    'تمت إضافة الحصة': { fr: 'Cours ajouté', en: 'Class added' },
+    'تمت إضافة الخط': { fr: 'Ligne ajoutée', en: 'Bus line added' },
+    'تم تفعيل تنبيهات الهاتف': { fr: 'Notifications activées', en: 'Notifications enabled' },
+    'يرجى السماح بالإشعارات من إعدادات الهاتف': {
+      fr: 'Veuillez autoriser les notifications dans les paramètres du téléphone',
+      en: 'Please allow notifications in your phone settings'
+    },
+    'تم إيقاف تنبيهات الهاتف': { fr: 'Notifications désactivées', en: 'Notifications disabled' },
+    'تم التفعيل • موعد حجزك {book} (تنبيه قبله بـ 15 د الساعة {warn})': {
+      fr: 'Activé • Réservation à {book} (rappel 15 min avant à {warn})',
+      en: 'Enabled • Auto-book at {book} (15m reminder at {warn})'
+    },
+    'تم إيقاف الحجز التلقائي': { fr: 'Auto-réservation désactivée', en: 'Auto-booking paused' },
+    'تم تغيير اللغة': { fr: 'Langue mise à jour', en: 'Language updated' },
+    'تغيير اللغة': { fr: 'Changer de langue', en: 'Change language' }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

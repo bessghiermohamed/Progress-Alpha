@@ -3,10 +3,6 @@
 
   const App = global.WebetuApp;
 
-  const SUPPORT_EMAIL = 'bamyn.187@gmail.com';
-  const TELEGRAM_CHANNEL_URL = 'https://t.me/Progress_plus12';
-  const TELEGRAM_HANDLE = '@Progress_plus12';
-  const TELEGRAM_SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
   const CLASS_REMIND_OPTIONS = [
     { val: 5, label: '5 د' },
     { val: 10, label: '10 د' },
@@ -16,11 +12,8 @@
   ];
 
   const SHEET_ICONS = {
-    mail: '<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
-    copy: '<svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     update: '<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
-    logout: '<svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
-    telegram: '<svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.46 4.19a1.2 1.2 0 0 0-1.26-.17L3.16 10.74a1.15 1.15 0 0 0 .06 2.16l4.18 1.38 1.63 5.06a1 1 0 0 0 1.64.43l2.36-2.18 4.28 3.16a1.2 1.2 0 0 0 1.88-.71l2.75-14.54a1.2 1.2 0 0 0-.48-1.31Zm-4.08 4.24-7.03 6.32-.28 2.68-1.15-3.57 8.46-5.43Z"/></svg>'
+    logout: '<svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
   };
 
   const T = (s, v) => (global.I18n ? global.I18n.t(s, v) : s);
@@ -148,15 +141,6 @@
       <div class="settings-section">
         <div class="settings-sec-title">${escapeHtml(T('الدعم والمعلومات'))}</div>
         <div class="settings-group">
-          <button type="button" class="settings-row settings-row-btn" data-action="open-telegram-popup">
-            <span class="settings-ico-wrap settings-ico-tg">${SHEET_ICONS.telegram}</span>
-            <span class="settings-row-copy">
-              <span class="sm bold">${escapeHtml(T('قناة التطبيق على تلجرام'))}</span>
-              <span class="xs muted ltr">${TELEGRAM_HANDLE}</span>
-            </span>
-            <span class="muted dir-chev">${ICONS.chevronLeft}</span>
-          </button>
-          <div class="settings-divider"></div>
           <button type="button" class="settings-row settings-row-btn" data-action="check-app-update">
             <span class="settings-ico-wrap settings-ico-blue">${SHEET_ICONS.update}</span>
             <span class="settings-row-copy">
@@ -165,18 +149,6 @@
             </span>
             <span class="muted dir-chev">${ICONS.chevronLeft}</span>
           </button>
-          <div class="settings-divider"></div>
-          <div class="settings-action-wrap">
-            <button type="button" class="settings-row settings-row-btn" data-action="contact-support">
-              <span class="settings-ico-wrap settings-ico-accent">${SHEET_ICONS.mail}</span>
-              <span class="settings-row-copy">
-                <span class="sm bold">${escapeHtml(T('التبليغ عن مشكلة أو اقتراح'))}</span>
-                <span class="xs muted ltr">${SUPPORT_EMAIL}</span>
-              </span>
-              <span class="muted dir-chev">${ICONS.chevronLeft}</span>
-            </button>
-            <button type="button" class="settings-copy-btn" data-action="copy-support-email" aria-label="${escapeHtml(T('نسخ البريد الإلكتروني'))}" title="${escapeHtml(T('نسخ البريد'))}">${SHEET_ICONS.copy}</button>
-          </div>
           <div class="settings-divider"></div>
           <button type="button" class="settings-row settings-row-btn" data-action="open-policy">
             <span class="settings-ico-wrap settings-ico-amber">${ICONS.shield}</span>
@@ -192,7 +164,7 @@
       <button type="button" class="btn btn-danger-soft settings-logout-btn" data-action="logout">
         ${SHEET_ICONS.logout}<span>${escapeHtml(T('تسجيل الخروج'))}</span>
       </button>
-      <div class="settings-version ltr">Progress Plus v${escapeHtml(App.APP_VERSION)}</div>
+      <div class="settings-version ltr">Progress Alpha v${escapeHtml(App.APP_VERSION)}</div>
     `);
     refreshNotifDiagUI();
   }
@@ -208,7 +180,7 @@
       <div class="policy-banner">
         <span style="flex-shrink:0;margin-top:1px">${ICONS.shield}</span>
         <div class="policy-banner-txt">
-          ${escapeHtml(T('تطبيق Progress Plus مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).'))}
+          ${escapeHtml(T('تطبيق Progress Alpha مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).'))}
         </div>
       </div>
       <div class="stack" style="margin-bottom:16px">
@@ -316,117 +288,13 @@
     `);
   }
 
-  function openTelegramChannel() {
-    try {
-      const win = global.open(TELEGRAM_CHANNEL_URL, '_blank', 'noopener,noreferrer');
-      if (!win) global.location.href = TELEGRAM_CHANNEL_URL;
-    } catch (_) {
-      global.location.href = TELEGRAM_CHANNEL_URL;
-    }
-  }
-
-  function openTelegramPopup() {
-    const { $, escapeHtml } = App;
-    const ov = $('telegramOverlay');
-    if (!ov) return;
-    ov.innerHTML = `
-      <div class="tg-modal" role="dialog" aria-modal="true" aria-labelledby="tgPopupTitle">
-        <button type="button" class="tg-close" data-action="snooze-telegram-popup" aria-label="${escapeHtml(T('إغلاق'))}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-
-        <div class="tg-hero" aria-hidden="true">
-          <span class="tg-spark tg-spark-1"></span>
-          <span class="tg-spark tg-spark-2"></span>
-          <span class="tg-spark tg-spark-3"></span>
-          <div class="tg-badge-3d">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.46 4.19a1.2 1.2 0 0 0-1.26-.17L3.16 10.74a1.15 1.15 0 0 0 .06 2.16l4.18 1.38 1.63 5.06a1 1 0 0 0 1.64.43l2.36-2.18 4.28 3.16a1.2 1.2 0 0 0 1.88-.71l2.75-14.54a1.2 1.2 0 0 0-.48-1.31Zm-4.08 4.24-7.03 6.32-.28 2.68-1.15-3.57 8.46-5.43Z"/></svg>
-            <span class="tg-badge-ping">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-          </div>
-        </div>
-
-        <span class="tg-handle-pill ltr">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.71 7.71-5.25 5.25a1 1 0 0 1-1.42 0l-2.75-2.75a1 1 0 1 1 1.42-1.42l2.04 2.05 4.54-4.55a1 1 0 1 1 1.42 1.42Z"/></svg>
-          <span>${TELEGRAM_HANDLE}</span>
-        </span>
-
-        <h2 id="tgPopupTitle" class="tg-title">${escapeHtml(T('انضم لقناتنا على تلجرام'))}</h2>
-        <p class="tg-sub">${escapeHtml(T('كن أول من يحصل على التحديثات الجديدة، الميزات الحصرية، وآخر أخبار Progress Plus.'))}</p>
-
-        <div class="tg-perks">
-          <div class="tg-perk">
-            <span class="tg-perk-ico" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </span>
-            <span class="tg-perk-lbl">${escapeHtml(T('تحديثات فورية'))}</span>
-          </div>
-          <div class="tg-perk">
-            <span class="tg-perk-ico" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
-            </span>
-            <span class="tg-perk-lbl">${escapeHtml(T('ميزات جديدة'))}</span>
-          </div>
-          <div class="tg-perk">
-            <span class="tg-perk-ico" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            </span>
-            <span class="tg-perk-lbl">${escapeHtml(T('دعم سريع'))}</span>
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-primary tg-cta" data-action="join-telegram-channel">
-          ${SHEET_ICONS.telegram}
-          <span>${escapeHtml(T('انضم للقناة الآن'))}</span>
-        </button>
-
-        <div class="tg-foot-actions">
-          <button type="button" class="btn btn-soft btn-sm tg-later-btn" data-action="snooze-telegram-popup">${escapeHtml(T('لاحقاً'))}</button>
-          <button type="button" class="tg-never-btn" data-action="dismiss-telegram-popup">${escapeHtml(T('لا تُظهر مجدداً'))}</button>
-        </div>
-      </div>
-    `;
-    ov.classList.remove('hidden');
-  }
-
-  function closeTelegramPopup() {
-    const ov = App.$('telegramOverlay');
-    if (!ov) return;
-    ov.classList.add('hidden');
-    ov.innerHTML = '';
-  }
-
-  let tgPromptTimer = null;
-  function maybeShowTelegramPopup({ delayMs = 1500 } = {}) {
-    clearTimeout(tgPromptTimer);
-    tgPromptTimer = setTimeout(() => {
-      const { $, state, ui } = App;
-      if (!state || !state.session || !state.session.token) return;
-      if (state.telegramJoined || state.telegramDismissed) return;
-      if (Date.now() < Number(state.telegramSnoozeUntil || 0)) return;
-      if (ui.forceUpdateActive || ui.sheetLocked) return;
-      const sheet = $('sheetBackdrop');
-      if (sheet && !sheet.classList.contains('hidden')) return;
-      const upd = $('updateOverlay');
-      if (upd && !upd.classList.contains('hidden')) return;
-      openTelegramPopup();
-    }, delayMs);
-  }
-
   Object.assign(App, {
-    TELEGRAM_CHANNEL_URL,
-    TELEGRAM_SNOOZE_MS,
     refreshNotifDiagUI,
     openAccountSheet,
     openPolicySheet,
     openNotifsSheet,
     openAppealSheet,
     openAddClassSheet,
-    openAddBusSheet,
-    openTelegramPopup,
-    closeTelegramPopup,
-    openTelegramChannel,
-    maybeShowTelegramPopup
+    openAddBusSheet
   });
 })(window);

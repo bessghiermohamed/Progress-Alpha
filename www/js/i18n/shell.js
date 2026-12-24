@@ -197,9 +197,9 @@
 
     // Policy sheet
     'طرف ثالث': { fr: 'Tiers', en: 'Third-party' },
-    'تطبيق Progress Plus مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).': {
-      fr: 'Progress Plus est développée de manière indépendante par un tiers. Ce n’est pas une application officielle et elle n’est en aucun cas affiliée au MESRS ni à l’ONOU.',
-      en: 'Progress Plus is independently developed by a third party. It is not an official app and is not affiliated with MESRS or ONOU.'
+    'تطبيق Progress Alpha مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).': {
+      fr: 'Progress Alpha est développée de manière indépendante par un tiers. Ce n’est pas une application officielle et elle n’est en aucun cas affiliée au MESRS ni à l’ONOU.',
+      en: 'Progress Alpha is independently developed by a third party. It is not an official app and is not affiliated with MESRS or ONOU.'
     },
     'طبيعة التطبيق': { fr: 'Nature de l’application', en: 'About the app' },
     'يُعد هذا التطبيق واجهة بديلة مساعدة لتسهيل وصول الطالب إلى خدماته الجامعية اليومية، ولا يمثّل أي جهة حكومية أو رسمية.': {
@@ -268,10 +268,9 @@
     },
     'سيصلك التذكير قبل ساعة من الحصة': { fr: 'Rappel programmé 1 heure avant le cours', en: 'Reminder set to 1 hour before class' },
     'سيصلك التذكير قبل {n} دقيقة من الحصة': { fr: 'Rappel programmé {n} min avant le cours', en: 'Reminder set to {n} min before class' },
-    'Progress Plus — تبليغ عن مشكلة أو اقتراح': { fr: 'Progress Plus — Bug ou suggestion', en: 'Progress Plus — Bug report or suggestion' },
-    'مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress Plus:\n': {
-      fr: 'Bonjour,\n\nJe souhaite partager la remarque ou suggestion suivante sur Progress Plus :\n',
-      en: 'Hello,\n\nI would like to share the following feedback or suggestion for Progress Plus:\n'
+    'مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress Alpha:\n': {
+      fr: 'Bonjour,\n\nJe souhaite partager la remarque ou suggestion suivante sur Progress Alpha :\n',
+      en: 'Hello,\n\nI would like to share the following feedback or suggestion for Progress Alpha:\n'
     },
     'تم نسخ البريد: {email}': { fr: 'E-mail copié : {email}', en: 'Email copied: {email}' },
     'البريد: {email}': { fr: 'E-mail : {email}', en: 'Email: {email}' },
@@ -280,9 +279,9 @@
       fr: 'Ouvrez Paramètres de l’app → Alarmes et rappels',
       en: 'Open App Settings → Alarms & reminders'
     },
-    'افتح إعدادات الهاتف ← التطبيقات ← Progress Plus ← المنبهات والتذكيرات': {
-      fr: 'Ouvrez Paramètres → Applications → Progress Plus → Alarmes et rappels',
-      en: 'Open Settings → Apps → Progress Plus → Alarms & reminders'
+    'افتح إعدادات الهاتف ← التطبيقات ← Progress Alpha ← المنبهات والتذكيرات': {
+      fr: 'Ouvrez Paramètres → Applications → Progress Alpha → Alarmes et rappels',
+      en: 'Open Settings → Apps → Progress Alpha → Alarms & reminders'
     },
     'خدمة الإطعام غير متاحة لهذا الحساب': { fr: 'Restauration indisponible pour ce compte', en: 'Meal service is unavailable for this account' },
     'اختر وجبة واحدة على الأقل': { fr: 'Sélectionnez au moins un repas', en: 'Select at least one meal' },
@@ -316,21 +315,6 @@
     },
     'تم إيقاف الحجز التلقائي': { fr: 'Auto-réservation désactivée', en: 'Auto-booking paused' },
     'تم تغيير اللغة': { fr: 'Langue mise à jour', en: 'Language updated' },
-    'انضم لقناتنا على تلجرام': { fr: 'Rejoignez notre chaîne Telegram', en: 'Join our Telegram channel' },
-    'كن أول من يحصل على التحديثات الجديدة، الميزات الحصرية، وآخر أخبار Progress Plus.': {
-      fr: 'Recevez en premier les nouvelles mises à jour, fonctionnalités exclusives et actualités de Progress Plus.',
-      en: 'Be the first to get new updates, exclusive features, and the latest Progress Plus news.'
-    },
-    'تحديثات فورية': { fr: 'Mises à jour', en: 'Fast updates' },
-    'ميزات جديدة': { fr: 'Nouveautés', en: 'New features' },
-    'دعم سريع': { fr: 'Support rapide', en: 'Quick support' },
-    'انضم للقناة الآن': { fr: 'Rejoindre la chaîne', en: 'Join channel now' },
-    'لا تُظهر مجدداً': { fr: 'Ne plus afficher', en: 'Don’t show again' },
-    'قناة التطبيق على تلجرام': { fr: 'Chaîne Telegram officielle', en: 'Official Telegram channel' },
-    'شكراً لانضمامك إلى قناة Progress Plus': {
-      fr: 'Merci d’avoir rejoint Progress Plus !',
-      en: 'Thanks for joining Progress Plus!'
-    },
     'تغيير اللغة': { fr: 'Changer de langue', en: 'Change language' }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

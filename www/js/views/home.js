@@ -40,7 +40,7 @@
       const slide2Sub = [info.displayNiveau, info.year].filter(Boolean).join(' · ') || T('أكمل بياناتك من تبويب حسابي');
       const etabLogo = (App.state.profile && App.isSafeImg(App.state.profile.etabLogoBase64))
         ? App.state.profile.etabLogoBase64
-        : 'assets/ui/uni-logo.svg';
+        : (App.state.session && App.state.session.isDemo ? 'assets/ui/demo-uni-logo.svg' : 'assets/ui/uni-logo.svg');
       heroEl.innerHTML = `
         <div class="pg-hero" data-action="open-account" data-active-slide="${heroSlide}" role="button" tabindex="0" aria-label="${escapeHtml(T('حساب الطالب'))}">
           <div class="pg-hero-copy pg-slide-0">

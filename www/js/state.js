@@ -585,29 +585,29 @@
     return {
       session: {
         isDemo: true,
-        username: 'UN14012026252538052216',
+        username: '00000000000000000000',
         token: 'demo-token',
-        uuid: 'demo-uuid-tiaret-001',
+        uuid: 'demo-student-0001',
         onouToken: 'demo-onou-token'
       },
       profile: {
-        wilaya: 14,
+        wilaya: 16,
         residence: 1,
         annee: { code: '2025/2026' },
         individu: {
-          nomArabe: 'بن علي',
-          prenomArabe: 'محمد',
-          nomLatin: 'BENALI',
-          prenomLatin: 'Mohamed',
-          dateNaissance: '2004-05-14',
-          lieuNaissanceArabe: 'تيارت'
+          nomArabe: 'تجريبي',
+          prenomArabe: 'طالب',
+          nomLatin: 'DEMO',
+          prenomLatin: 'Etudiant',
+          dateNaissance: '2000-01-01',
+          lieuNaissanceArabe: 'الجزائر'
         },
         dia: {
           id: 1,
-          numeroInscription: 'UN14012026252538052216',
+          numeroInscription: '00000000000000000000',
           anneeAcademiqueCode: '2025/2026',
-          llEtablissementArabe: 'جامعة ابن خلدون تيارت',
-          llEtablissementLatin: 'Université Ibn Khaldoun Tiaret',
+          llEtablissementArabe: 'جامعة نموذجية',
+          llEtablissementLatin: 'Université Modèle',
           ofLlDomaineArabe: 'رياضيات وإعلام آلي',
           ofLlDomaine: 'Mathématiques et Informatique',
           ofLlFiliereArabe: 'إعلام آلي',
@@ -616,21 +616,21 @@
           ofLlSpecialite: 'Génie Logiciel',
           niveauLibelleLongAr: 'ليسانس سنة ثالثة',
           niveauLibelleLongLt: 'Licence 3ème année',
-          wilayaId: 14
+          wilayaId: 16
         },
         hebergement: {
-          idDou: 14,
+          idDou: 16,
           idResidance: 1,
-          llDouArabe: 'مديرية الخدمات الجامعية تيارت',
-          llResidanceArabe: 'الإقامة الجامعية قالمي محمد',
-          pavillon: 'B',
-          chambre: '204',
-          llAffectation: 'B / 204'
+          llDouArabe: 'مديرية الخدمات الجامعية (نموذجية)',
+          llResidanceArabe: 'الإقامة الجامعية النموذجية',
+          pavillon: 'A',
+          chambre: '101',
+          llAffectation: 'A / 101'
         },
         transport: {
           id: 1,
           transportPayed: true,
-          llDouArabe: 'مديرية الخدمات الجامعية تيارت'
+          llDouArabe: 'مديرية الخدمات الجامعية (نموذجية)'
         }
       },
       study: {
@@ -653,9 +653,9 @@
           { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', coefficient: 2 }
         ],
         bilans: [
-          { periodeLibelleAr: 'السداسي الأول', periodeLibelleFr: 'Semestre 1', moyenne: 14.12 }
+          { periodeLibelleAr: 'السداسي الأول', periodeLibelleFr: 'Semestre 1', moyenne: 14.0 }
         ],
-        bilanAnnuel: { moyenne: 14.12, periodeLibelleAr: 'المعدل السنوي', periodeLibelleFr: 'Moyenne annuelle' },
+        bilanAnnuel: { moyenne: 14.0, periodeLibelleAr: 'المعدل السنوي', periodeLibelleFr: 'Moyenne annuelle' },
         timetable: [
           { id: 1, jourLibelleAr: 'الأحد', plageHoraireHeureDebut: '08:30', plageHoraireHeureFin: '10:00', matiereAr: 'هندسة البرمجيات', ap: 'Cours', refLieuDesignation: 'مدرج A' },
           { id: 2, jourLibelleAr: 'الأحد', plageHoraireHeureDebut: '10:15', plageHoraireHeureFin: '11:45', matiereAr: 'أنظمة التشغيل', ap: 'TD', refLieuDesignation: 'قاعة 12' },
@@ -667,7 +667,7 @@
           { mcLibelleAr: 'أنظمة التشغيل', dateExamen: afterTomorrowISO, heureDebut: '10:30', salle: 'مدرج B' }
         ],
         groups: [
-          { nomGroupePedagogique: 'الفوج 02', nomSection: 'المجموعة A' }
+          { nomGroupePedagogique: 'الفوج 01', nomSection: 'المجموعة A' }
         ],
         debts: [],
         absences: [],
@@ -676,16 +676,16 @@
         quitus: null
       },
       depots: [
-        { id: 101, nameAR: 'المطعم المركزي — الجامعة', nameFR: 'Restaurant Central' },
-        { id: 102, nameAR: 'مطعم الإقامة قالمي محمد', nameFR: 'Restaurant Résidence' }
+        { id: 101, nameAR: 'المطعم المركزي النموذجي', nameFR: 'Restaurant Central Modèle' },
+        { id: 102, nameAR: 'مطعم الإقامة النموذجية', nameFR: 'Restaurant Résidence Modèle' }
       ],
       reservations: [
-        { id: 'demo_r1', date_reserve: tomorrowISO, menu_type: 2, depot_ar: 'المطعم المركزي — الجامعة', depot_fr: 'Restaurant Central', idDepot: 101 },
-        { id: 'demo_r2', date_reserve: tomorrowISO, menu_type: 3, depot_ar: 'مطعم الإقامة قالمي محمد', depot_fr: 'Restaurant Résidence', idDepot: 102 }
+        { id: 'demo_r1', date_reserve: tomorrowISO, menu_type: 2, depot_ar: 'المطعم المركزي النموذجي', depot_fr: 'Restaurant Central Modèle', idDepot: 101 },
+        { id: 'demo_r2', date_reserve: tomorrowISO, menu_type: 3, depot_ar: 'مطعم الإقامة النموذجية', depot_fr: 'Restaurant Résidence Modèle', idDepot: 102 }
       ],
       apiBuses: [
-        { id: 'demo_b1', code: 'L01', name: 'وسط المدينة — القطب الجامعي', stops: ['ساحة الشهداء', 'حي التفاح', 'القطب الجامعي'], times: ['07:30', '08:15', '09:00', '12:00', '16:30'] },
-        { id: 'demo_b2', code: 'L02', name: 'الإقامة الجامعية — كلية الإعلام الآلي', stops: ['الإقامة قالمي محمد', 'الحي الإداري', 'كلية الإعلام الآلي'], times: ['07:45', '08:30', '13:00', '17:00'] }
+        { id: 'demo_b1', code: 'L01', name: 'وسط المدينة — القطب الجامعي', stops: ['المحطة المركزية', 'الحي الجامعي', 'القطب الجامعي'], times: ['07:30', '08:15', '09:00', '12:00', '16:30'] },
+        { id: 'demo_b2', code: 'L02', name: 'الإقامة الجامعية — الكلية', stops: ['الإقامة النموذجية', 'المحطة المركزية', 'الكلية'], times: ['07:45', '08:30', '13:00', '17:00'] }
       ]
     };
   }

@@ -1133,6 +1133,16 @@
     applyLanguageUi();
 
     if (App.state.session && App.state.session.token) {
+      if (App.state.session.isDemo && typeof App.buildDemoData === 'function') {
+        const demo = App.buildDemoData();
+        App.state.session = demo.session;
+        App.state.profile = demo.profile;
+        App.state.study = demo.study;
+        App.state.depots = demo.depots;
+        App.state.reservations = demo.reservations;
+        App.state.apiBuses = demo.apiBuses;
+        App.saveState();
+      }
       await consumeNativeBackgroundUpdates();
       showAppShell();
       applyLanguageUi();

@@ -173,7 +173,7 @@
     document.documentElement.setAttribute('data-theme', App.state.theme || 'light');
     document.documentElement.setAttribute('data-accent', App.state.accent || 'emerald');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', App.state.theme === 'dark' ? '#0B1514' : '#F2FBF7');
+    if (meta) meta.setAttribute('content', App.state.theme === 'dark' ? '#10161D' : '#F5F6F8');
   }
 
   function openSheet(html) {
@@ -186,6 +186,10 @@
     ui.sheetLocked = false;
     $('sheetBackdrop').classList.add('hidden');
     $('sheetContent').innerHTML = '';
+    // Restore active bottom-nav highlight after closing Account or other sheets
+    document.querySelectorAll('.nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === ui.activeTab);
+    });
     if (ui.pendingConfirm) {
       const fn = ui.pendingConfirm;
       ui.pendingConfirm = null;

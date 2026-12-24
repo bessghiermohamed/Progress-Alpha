@@ -58,11 +58,11 @@
 
     const today = getAlgeriaToday();
     const todayISO = formatDateISO(today);
-    const bookedDatesSet = new Set(
-      (state.reservations || [])
-        .map(r => String(r.date_reserve || r.date || '').slice(0, 10))
-        .filter(dt => dt && dt >= todayISO)
-    );
+    const bookedCounts = new Map();
+    (state.reservations || []).forEach(r => {
+      const dt = String(r.date_reserve || r.date || '').slice(0, 10);
+      if (dt && dt >= todayISO) bookedCounts.set(dt, (bookedCounts.get(dt) || 0) + 1);
+    });
 
     if (ui.mealMode === 'manual') {
       const selectedDays = Array.isArray(ui.manualDays) && ui.manualDays.length ? ui.manualDays : [1];
@@ -70,10 +70,10 @@
         const d = addDays(today, off);
         const iso = formatDateISO(d);
         const isSel = selectedDays.includes(off);
-        const hasBooked = bookedDatesSet.has(iso);
+        const count = bookedCounts.get(iso) || 0;
         return `<button type="button" class="day-pill ${isSel ? 'active' : ''}" data-manual-off="${off}">
           <span class="dp-day">${escapeHtml(off === 1 ? T('غداً') : dayName(d.getDay()))}</span>
-          <span class="dp-date">${iso.slice(5)}${hasBooked ? ' ✓' : ''}</span>
+          <span class="dp-date">${iso.slice(5)}${count > 0 ? ` ✓${count}` : ''}</span>
         </button>`;
       }).join('');
 
@@ -268,7 +268,7 @@
               <div class="xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(depot)}</div>
             </div>
             <div class="meal-ticket-acts">
-              <button type="button" class="btn btn-soft btn-xs" data-action="show-meal-qr" data-id="${escapeHtml(r.id)}" data-label="${escapeHtml(mealShort + ' • ' + dt)}" aria-label="${escapeHtml(T('عرض التذكرة'))}">${ICONS.qr}</button>
+              <button type="button" class="btn btn-soft btn-xs" data-action="show-meal-qr" data-id="${escapeHtml(r.id)}" data-label="${escapeHtml(mealShort + ' • ' + dt)}" data-depot="${escapeHtml(depot)}" aria-label="${escapeHtml(T('عرض التذكرة'))}">${ICONS.qr}</button>
               ${canDel ? `<button type="button" class="btn btn-danger-soft btn-xs" data-action="cancel-meal" data-id="${escapeHtml(r.id)}">${escapeHtml(T('إلغاء'))}</button>` : ''}
             </div>
           </div>`;

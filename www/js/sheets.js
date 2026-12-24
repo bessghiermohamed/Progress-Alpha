@@ -27,7 +27,10 @@
     box.innerHTML = `
       <div class="settings-row">
         <span class="xs muted">${App.escapeHtml(T('إذن الإشعارات'))}</span>
-        <span class="tag ${permCls}">${App.escapeHtml(permTxt)}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${diag.displayPerm === 'denied' ? `<button type="button" class="btn btn-soft btn-xs" data-action="open-exact-alarm">${App.escapeHtml(T('إعادة المحاولة / الإعدادات'))}</button>` : ''}
+          <span class="tag ${permCls}">${App.escapeHtml(permTxt)}</span>
+        </div>
       </div>
     `;
   }
@@ -41,11 +44,11 @@
       : `<span>${escapeHtml(info.initial)}</span>`;
 
     const accents = [
-      { id: 'emerald', hex: '#10B981' },
-      { id: 'sky', hex: '#0EA5E9' },
-      { id: 'violet', hex: '#6C5CE7' },
-      { id: 'amber', hex: '#F59E0B' },
-      { id: 'rose', hex: '#F43F5E' }
+      { id: 'emerald', hex: '#009577' },
+      { id: 'sky', hex: '#0284C7' },
+      { id: 'violet', hex: '#6D28D9' },
+      { id: 'amber', hex: '#D97706' },
+      { id: 'rose', hex: '#E11D48' }
     ];
     const remindMin = Number(state.classRemindBeforeMin || 15);
     const notifOn = Boolean(state.localNotifEnabled);
@@ -164,7 +167,7 @@
       <button type="button" class="btn btn-danger-soft settings-logout-btn" data-action="logout">
         ${SHEET_ICONS.logout}<span>${escapeHtml(T('تسجيل الخروج'))}</span>
       </button>
-      <div class="settings-version ltr">Progress Alpha v${escapeHtml(App.APP_VERSION)}</div>
+      <div class="settings-version ltr">Progress group 1 v${escapeHtml(App.APP_VERSION)}</div>
     `);
     refreshNotifDiagUI();
   }
@@ -180,7 +183,7 @@
       <div class="policy-banner">
         <span style="flex-shrink:0;margin-top:1px">${ICONS.shield}</span>
         <div class="policy-banner-txt">
-          ${escapeHtml(T('تطبيق Progress Alpha مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).'))}
+          ${escapeHtml(T('تطبيق Progress group 1 مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).'))}
         </div>
       </div>
       <div class="stack" style="margin-bottom:16px">
@@ -229,9 +232,10 @@
     `);
   }
 
-  function openAppealSheet(kind, mcId, title) {
+  function openAppealSheet(kind, mcId, title, initialMotif = 1) {
     const { escapeHtml, ICONS, openSheet, ui } = App;
-    ui.appealTarget = { kind, mcId, title, motif: 1 };
+    const motif = initialMotif === 2 ? 2 : 1;
+    ui.appealTarget = { kind, mcId, title, motif };
     openSheet(`
       <div class="sheet-title">${escapeHtml(T('تقديم طعن'))}</div>
       <div class="row-item" style="margin-bottom:12px">
@@ -239,8 +243,8 @@
         <span class="tag">${escapeHtml(kind === 'cc' ? T('مراقبة مستمرة') : T('امتحان'))}</span>
       </div>
       <div class="stack" style="margin-bottom:16px">
-        <button type="button" class="motif-option selected" data-appeal-motif="1"><span>${escapeHtml(T('خطأ في رصد النقطة'))}</span><span>${ICONS.check}</span></button>
-        <button type="button" class="motif-option" data-appeal-motif="2"><span>${escapeHtml(T('غياب النقطة'))}</span><span></span></button>
+        <button type="button" class="motif-option ${motif === 1 ? 'selected' : ''}" data-appeal-motif="1"><span>${escapeHtml(T('خطأ في رصد النقطة'))}</span><span>${motif === 1 ? ICONS.check : ''}</span></button>
+        <button type="button" class="motif-option ${motif === 2 ? 'selected' : ''}" data-appeal-motif="2"><span>${escapeHtml(T('غياب النقطة'))}</span><span>${motif === 2 ? ICONS.check : ''}</span></button>
       </div>
       <button id="btnSubmitAppeal" type="button" class="btn btn-primary" data-action="submit-appeal">${escapeHtml(T('إرسال الطعن'))}</button>
     `);

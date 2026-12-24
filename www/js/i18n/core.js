@@ -33,9 +33,9 @@
     'تحديث إجباري مطلوب': { fr: 'Mise à jour obligatoire', en: 'Required update' },
     'تحديث التطبيق الآن': { fr: 'Mettre à jour maintenant', en: 'Update now' },
     'إعادة التحقق': { fr: 'Vérifier à nouveau', en: 'Check again' },
-    'يتوفر إصدار جديد من Progress Plus مع تحسينات في الأداء والتجربة.': {
-      fr: 'Une nouvelle version de Progress Plus est disponible avec des améliorations.',
-      en: 'A new version of Progress Plus is available with performance improvements.'
+    'يتوفر إصدار جديد من Progress group 1 مع تحسينات في الأداء والتجربة.': {
+      fr: 'Une nouvelle version de Progress group 1 est disponible avec des améliorations.',
+      en: 'A new version of Progress group 1 is available with performance improvements.'
     },
     'تحديث جديد متوفر': { fr: 'Mise à jour disponible', en: 'Update available' },
     'الإصدار الحالي: v{v}': { fr: 'Version actuelle : v{v}', en: 'Current version: v{v}' },
@@ -48,7 +48,7 @@
     },
 
     // Notifications
-    'تنبيهات Progress Plus': { fr: 'Notifications Progress Plus', en: 'Progress Plus Alerts' },
+    'تنبيهات Progress group 1': { fr: 'Notifications Progress group 1', en: 'Progress group 1 Alerts' },
     'تنبيهات الحصص، الحافلات، الامتحانات، النقاط، والكشوف': {
       fr: 'Rappels de cours, bus, examens, notes et relevés',
       en: 'Alerts for classes, buses, exams, grades, and transcripts'
@@ -65,9 +65,9 @@
       fr: 'Le test d’alarme fonctionne uniquement dans l’application Android',
       en: 'Background alarm test only works in the installed Android app'
     },
-    'اختبار التذكير المجدول — Progress Plus': {
-      fr: 'Test de rappel programmé — Progress Plus',
-      en: 'Scheduled reminder test — Progress Plus'
+    'اختبار التذكير المجدول — Progress group 1': {
+      fr: 'Test de rappel programmé — Progress group 1',
+      en: 'Scheduled reminder test — Progress group 1'
     },
     'المنبهات تعمل بنجاح حتى مع إغلاق التطبيق أو قفل الشاشة': {
       fr: 'Les rappels fonctionnent même application fermée ou écran verrouillé',

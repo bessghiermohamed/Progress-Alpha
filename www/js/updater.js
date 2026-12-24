@@ -157,7 +157,7 @@
     const { escapeHtml, openSheet, APP_VERSION } = App;
     const apkUrl = isSafeUpdateUrl(info.apkUrl) ? info.apkUrl : FALLBACK_APK_URL;
     const targetVer = info.latestVersion || APP_VERSION;
-    const notes = info.notes || T('يتوفر إصدار جديد من Progress Plus مع تحسينات في الأداء والتجربة.');
+    const notes = info.notes || T('يتوفر إصدار جديد من Progress group 1 مع تحسينات في الأداء والتجربة.');
 
     App.ui.updateDownloadUrl = apkUrl;
     openSheet(`

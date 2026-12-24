@@ -95,7 +95,7 @@
     'لا توجد حصص مسجلة بعد': { fr: 'Aucun cours enregistré', en: 'No classes added yet' },
     'صورة شاشة القفل': { fr: 'Image écran de verrouillage', en: 'Lockscreen Image' },
     'حفظ أو مشاركة': { fr: 'Enregistrer ou partager', en: 'Save or share' },
-    'جدول الحصص الأسبوعي — Progress Plus': { fr: 'Emploi du temps — Progress Plus', en: 'Weekly Timetable — Progress Plus' },
+    'جدول الحصص الأسبوعي — Progress group 1': { fr: 'Emploi du temps — Progress group 1', en: 'Weekly Timetable — Progress group 1' },
     'جدول الحصص لشاشة القفل': { fr: 'Emploi du temps pour écran de verrouillage', en: 'Lockscreen timetable wallpaper' },
     'حفظ أو مشاركة جدول الحصص': { fr: 'Enregistrer ou partager l’emploi du temps', en: 'Save or share timetable' },
     'تم تجهيز الصورة للمشاركة أو الحفظ': { fr: 'Image prête à partager ou enregistrer', en: 'Image ready to share or save' },

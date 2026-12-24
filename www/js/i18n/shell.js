@@ -42,24 +42,27 @@
     'الجدول الزمني للامتحانات': { fr: 'Calendrier des examens', en: 'Exam timetable' },
     'التقييم المستمر': { fr: 'Contrôle continu', en: 'Continuous assessment' },
     'كشف النقاط': { fr: 'Relevé de notes', en: 'Transcript' },
-    'عطلة أكاديمية': { fr: 'Vacances académiques', en: 'Academic vacation' },
-    'الغيابات والإفصاحات': { fr: 'Absences et divulgations', en: 'Absences & disclosures' },
+    'عطلة أكاديمية': { fr: 'Congé académique', en: 'Academic leave' },
+    'الغيابات والإقصاءات': { fr: 'Absences et exclusions', en: 'Absences & exclusions' },
     'خدمات أخرى': { fr: 'Autres services', en: 'More services' },
-    'التربة الإلكترونية': { fr: 'Plateforme e-learning', en: 'E-learning platform' },
-    'المجموعة والمفوض': { fr: 'Groupe et délégué', en: 'Group & delegate' },
+    'التبرئة الإلكترونية': { fr: 'Quitus électronique', en: 'Electronic clearance' },
+    'المجموعة والفوج': { fr: 'Section et groupe', en: 'Section & group' },
     'علامات الامتحانات': { fr: 'Notes des examens', en: 'Exam marks' },
-    'النسبة المئوية للمقاييس': { fr: 'Pourcentage des modules', en: 'Module percentages' },
-    'الدين': { fr: 'Dette', en: 'Debt' },
+    'محاكي المعدل': { fr: 'Simulateur GPA', en: 'GPA simulator' },
+    'الديون': { fr: 'Dettes', en: 'Debts' },
     'تسجيلاتي': { fr: 'Mes inscriptions', en: 'My registrations' },
     'خدمات جامعية': { fr: 'Services universitaires', en: 'University services' },
     'الدراسة': { fr: 'Études', en: 'Study' },
     'الإطعام': { fr: 'Restauration', en: 'Meals' },
     'النقل': { fr: 'Transport', en: 'Transport' },
+    'رجوع': { fr: 'Retour', en: 'Back' },
     'تحديث البيانات': { fr: 'Actualiser les données', en: 'Refresh data' },
     'الإشعارات': { fr: 'Notifications', en: 'Notifications' },
     'الحساب': { fr: 'Compte', en: 'Account' },
     'إغلاق': { fr: 'Fermer', en: 'Close' },
     'ملء الشاشة': { fr: 'Plein écran', en: 'Fullscreen' },
+    'قلب البطاقة': { fr: 'Retourner la carte', en: 'Flip card' },
+    'تصدير': { fr: 'Exporter', en: 'Export' },
 
     // Home static
     'برنامج اليوم': { fr: 'Programme du jour', en: 'Today’s schedule' },
@@ -197,9 +200,9 @@
 
     // Policy sheet
     'طرف ثالث': { fr: 'Tiers', en: 'Third-party' },
-    'تطبيق Progress Alpha مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).': {
-      fr: 'Progress Alpha est développée de manière indépendante par un tiers. Ce n’est pas une application officielle et elle n’est en aucun cas affiliée au MESRS ni à l’ONOU.',
-      en: 'Progress Alpha is independently developed by a third party. It is not an official app and is not affiliated with MESRS or ONOU.'
+    'تطبيق Progress group 1 مطوّر بشكل مستقل من قبل طرف ثالث، وليس تطبيقاً رسمياً ولا يتبع بأي شكل لوزارة التعليم العالي والبحث العلمي (MESRS) أو الديوان الوطني للخدمات الجامعية (ONOU).': {
+      fr: 'Progress group 1 est développée de manière indépendante par un tiers. Ce n’est pas une application officielle et elle n’est en aucun cas affiliée au MESRS ni à l’ONOU.',
+      en: 'Progress group 1 is independently developed by a third party. It is not an official app and is not affiliated with MESRS or ONOU.'
     },
     'طبيعة التطبيق': { fr: 'Nature de l’application', en: 'About the app' },
     'يُعد هذا التطبيق واجهة بديلة مساعدة لتسهيل وصول الطالب إلى خدماته الجامعية اليومية، ولا يمثّل أي جهة حكومية أو رسمية.': {
@@ -268,9 +271,9 @@
     },
     'سيصلك التذكير قبل ساعة من الحصة': { fr: 'Rappel programmé 1 heure avant le cours', en: 'Reminder set to 1 hour before class' },
     'سيصلك التذكير قبل {n} دقيقة من الحصة': { fr: 'Rappel programmé {n} min avant le cours', en: 'Reminder set to {n} min before class' },
-    'مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress Alpha:\n': {
-      fr: 'Bonjour,\n\nJe souhaite partager la remarque ou suggestion suivante sur Progress Alpha :\n',
-      en: 'Hello,\n\nI would like to share the following feedback or suggestion for Progress Alpha:\n'
+    'مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress group 1:\n': {
+      fr: 'Bonjour,\n\nJe souhaite partager la remarque ou suggestion suivante sur Progress group 1 :\n',
+      en: 'Hello,\n\nI would like to share the following feedback or suggestion for Progress group 1:\n'
     },
     'تم نسخ البريد: {email}': { fr: 'E-mail copié : {email}', en: 'Email copied: {email}' },
     'البريد: {email}': { fr: 'E-mail : {email}', en: 'Email: {email}' },
@@ -279,9 +282,9 @@
       fr: 'Ouvrez Paramètres de l’app → Alarmes et rappels',
       en: 'Open App Settings → Alarms & reminders'
     },
-    'افتح إعدادات الهاتف ← التطبيقات ← Progress Alpha ← المنبهات والتذكيرات': {
-      fr: 'Ouvrez Paramètres → Applications → Progress Alpha → Alarmes et rappels',
-      en: 'Open Settings → Apps → Progress Alpha → Alarms & reminders'
+    'افتح إعدادات الهاتف ← التطبيقات ← Progress group 1 ← المنبهات والتذكيرات': {
+      fr: 'Ouvrez Paramètres → Applications → Progress group 1 → Alarmes et rappels',
+      en: 'Open Settings → Apps → Progress group 1 → Alarms & reminders'
     },
     'خدمة الإطعام غير متاحة لهذا الحساب': { fr: 'Restauration indisponible pour ce compte', en: 'Meal service is unavailable for this account' },
     'اختر وجبة واحدة على الأقل': { fr: 'Sélectionnez au moins un repas', en: 'Select at least one meal' },
@@ -315,6 +318,38 @@
     },
     'تم إيقاف الحجز التلقائي': { fr: 'Auto-réservation désactivée', en: 'Auto-booking paused' },
     'تم تغيير اللغة': { fr: 'Langue mise à jour', en: 'Language updated' },
-    'تغيير اللغة': { fr: 'Changer de langue', en: 'Change language' }
+    'تغيير اللغة': { fr: 'Changer de langue', en: 'Change language' },
+    'تأكيد إرسال الطعن': { fr: 'Confirmer le recours', en: 'Confirm appeal' },
+    'هل أنت متأكد من إرسال طعن رسمي بخصوص «{t}»؟': {
+      fr: 'Voulez-vous vraiment envoyer un recours officiel pour « {t} » ?',
+      en: 'Are you sure you want to submit an official appeal for “{t}”?'
+    },
+    'نسخ البرنامج الأسبوعي': { fr: 'Copier le programme', en: 'Copy schedule' },
+    'سيتم استبدال برنامج أيام الأحد–الخميس بالبرنامج الحالي. متابعة؟': {
+      fr: 'Le programme Dim–Jeu sera remplacé par celui du jour actuel. Continuer ?',
+      en: 'This will replace Sun–Thu with the current day’s schedule. Continue?'
+    },
+    'سيتم استبدال برنامج جميع أيام الأسبوع بالبرنامج الحالي. متابعة؟': {
+      fr: 'Le programme de toute la semaine sera remplacé par celui du jour actuel. Continuer ?',
+      en: 'This will replace the entire week with the current day’s schedule. Continue?'
+    },
+    'تسجيلاتي الجامعية': { fr: 'Mes inscriptions universitaires', en: 'My registrations' },
+    'غير متوفر في وضع المعاينة': { fr: 'Indisponible en mode démo', en: 'Unavailable in demo mode' },
+    'إعادة المحاولة / الإعدادات': { fr: 'Réessayer / Paramètres', en: 'Retry / Settings' },
+    'الرحلة القادمة بعد {m} دقيقة': { fr: 'Prochain départ dans {m} min', en: 'Next departure in {m} min' },
+    'الرحلة القادمة غداً ({t})': { fr: 'Prochain départ demain ({t})', en: 'Next departure tomorrow ({t})' },
+    'الرحلة القادمة الآن': { fr: 'Départ imminent', en: 'Departing now' },
+    'تم عرض {n} من {total} أيام لتناسب طول الصورة': {
+      fr: '{n} jour(s) sur {total} affichés pour tenir sur l’image',
+      en: '{n} of {total} days shown to fit image height'
+    },
+    'ملاحظة: بعض النقاط غير متوفرة بعد، يمكنك تعديلها يدوياً للمحاكاة': {
+      fr: 'Note : certaines notes manquent encore — ajustez-les pour simuler',
+      en: 'Note: some grades are missing yet — adjust them to simulate'
+    },
+    'لا توجد تسجيلات إضافية': { fr: 'Aucune autre inscription', en: 'No additional registrations' },
+    'حذف': { fr: 'Supprimer', en: 'Delete' },
+    'تغيير الوزن': { fr: 'Changer le poids', en: 'Change weight' },
+    'مطعم جامعي': { fr: 'Restaurant universitaire', en: 'Campus restaurant' }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

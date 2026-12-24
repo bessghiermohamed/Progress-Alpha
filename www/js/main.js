@@ -60,7 +60,10 @@
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
     const tb = App.$('topbarTitle') && App.$('topbarTitle').closest('.topbar');
-    if (tb) tb.classList.toggle('home-mode', tab === 'home');
+    if (tb) {
+      tb.classList.toggle('home-mode', tab === 'home');
+      tb.classList.toggle('is-subview', tab === 'study' || tab === 'meals' || tab === 'transport');
+    }
     renderActiveView();
     if (tab === 'meals' && App.state.session && App.state.profile && !App.state.depots.length && !App.ui.depotsLoading) {
       App.syncMealsData({ silent: false });
@@ -528,14 +531,24 @@
     }
 
     if (action === 'submit-appeal' && ui.appealTarget) {
+      const target = { ...ui.appealTarget };
+      const ok = await App.askConfirm({
+        title: T('تأكيد إرسال الطعن'),
+        body: T('هل أنت متأكد من إرسال طعن رسمي بخصوص «{t}»؟', { t: target.title }),
+        confirmLabel: T('إرسال الطعن')
+      });
+      if (!ok) {
+        App.openAppealSheet(target.kind, target.mcId, target.title, target.motif);
+        return;
+      }
       const btn = $('btnSubmitAppeal');
       if (btn) btn.disabled = true;
       try {
         const diaId = state.profile && state.profile.dia && state.profile.dia.id;
         if (!diaId) throw new Error(T('بيانات التسجيل غير مكتملة'));
         if (state.session && state.session.isDemo) {
-          const list = ui.appealTarget.kind === 'cc' ? state.study.cc : state.study.exams;
-          const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(ui.appealTarget.mcId));
+          const list = target.kind === 'cc' ? state.study.cc : state.study.exams;
+          const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(target.mcId));
           if (item) item.recoursDemande = true;
           App.saveState();
           App.closeSheet();
@@ -544,13 +557,13 @@
           return;
         }
         await api.submitGradeAppeal(state.session.token, {
-          kind: ui.appealTarget.kind,
+          kind: target.kind,
           diaId,
-          mcId: ui.appealTarget.mcId,
-          motif: ui.appealTarget.motif
+          mcId: target.mcId,
+          motif: target.motif
         });
-        const list = ui.appealTarget.kind === 'cc' ? state.study.cc : state.study.exams;
-        const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(ui.appealTarget.mcId));
+        const list = target.kind === 'cc' ? state.study.cc : state.study.exams;
+        const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(target.mcId));
         if (item) item.recoursDemande = true;
         App.saveState();
         App.closeSheet();
@@ -574,26 +587,30 @@
     }
 
     if (action === 'calc-add-row') {
-      ui.gpaRows.push({ name: T('مقياس {n}', { n: ui.gpaRows.length + 1 }), coef: 2, exam: 10, cc: 10, wEx: 0.6, wCc: 0.4 });
-      const wrap = $('calcRowsWrap');
-      if (wrap) {
-        const i = ui.gpaRows.length - 1;
-        const r = ui.gpaRows[i];
-        const row = document.createElement('div');
-        row.className = 'sim-mod';
-        row.innerHTML = `
-          <div class="hero-row">
-            <span class="bold sm" style="flex:1">${escapeHtml(r.name)}</span>
-            <span class="tag ltr">60/40</span>
-            <span id="simMod_${i}" class="grade-pill grade-pass" style="min-width:44px;padding:2px 6px;font-size:11.5px">10.00</span>
-          </div>
-          <div class="sim-inputs">
-            <div><span class="sim-mini-lbl">${escapeHtml(T('الامتحان'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="10" data-calc-idx="${i}" data-calc-field="exam" /></div>
-            <div><span class="sim-mini-lbl">${escapeHtml(T('المراقبة CC'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="10" data-calc-idx="${i}" data-calc-field="cc" /></div>
-            <div><span class="sim-mini-lbl">${escapeHtml(T('المعامل'))}</span><input class="sim-mini-inp ltr" type="number" step="0.5" min="1" max="10" value="2" data-calc-idx="${i}" data-calc-field="coef" /></div>
-          </div>`;
-        wrap.appendChild(row);
-        App.updateCalcResult();
+      ui.gpaRows.push({ name: T('مقياس {n}', { n: ui.gpaRows.length + 1 }), coef: 2, exam: 10, cc: 10, wEx: 0.6, wCc: 0.4, missing: false });
+      App.renderGpaCalcSheet();
+      return;
+    }
+
+    if (action === 'calc-del-row') {
+      const idx = Number(actEl.dataset.calcIdx);
+      if (ui.gpaRows.length > 1 && idx >= 0 && idx < ui.gpaRows.length) {
+        ui.gpaRows.splice(idx, 1);
+        App.renderGpaCalcSheet();
+      }
+      return;
+    }
+
+    if (action === 'calc-cycle-weight') {
+      const idx = Number(actEl.dataset.calcIdx);
+      const r = ui.gpaRows[idx];
+      if (r) {
+        const presets = [[0.6, 0.4], [0.5, 0.5], [1, 0], [0, 1]];
+        const cur = presets.findIndex(([e, c]) => Math.abs(r.wEx - e) < 0.05 && Math.abs(r.wCc - c) < 0.05);
+        const [ne, nc] = presets[(cur + 1) % presets.length];
+        r.wEx = ne;
+        r.wCc = nc;
+        App.renderGpaCalcSheet();
       }
       return;
     }
@@ -637,8 +654,8 @@
     }
 
     if (action === 'contact-support') {
-      const subject = encodeURIComponent(T('Progress Plus — تبليغ عن مشكلة أو اقتراح'));
-      const body = encodeURIComponent(T('مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress Plus:\n'));
+      const subject = encodeURIComponent(T('Progress group 1 — تبليغ عن مشكلة أو اقتراح'));
+      const body = encodeURIComponent(T('مرحباً،\n\nأود مشاركة الملاحظة أو الاقتراح التالي حول تطبيق Progress group 1:\n'));
       window.location.href = `mailto:bamyn.187@gmail.com?subject=${subject}&body=${body}`;
       return;
     }
@@ -689,7 +706,7 @@
           showToast(App.errToStr(err) || T('افتح إعدادات التطبيق ← المنبهات والتذكيرات'), '');
         }
       } else {
-        showToast(T('افتح إعدادات الهاتف ← التطبيقات ← Progress Plus ← المنبهات والتذكيرات'), '');
+        showToast(T('افتح إعدادات الهاتف ← التطبيقات ← Progress group 1 ← المنبهات والتذكيرات'), '');
       }
       return;
     }
@@ -832,6 +849,11 @@
     }
 
     if (action === 'copy-day-work' || action === 'copy-day-all') {
+      const body = action === 'copy-day-work'
+        ? T('سيتم استبدال برنامج أيام الأحد–الخميس بالبرنامج الحالي. متابعة؟')
+        : T('سيتم استبدال برنامج جميع أيام الأسبوع بالبرنامج الحالي. متابعة؟');
+      const ok = await App.askConfirm({ title: T('نسخ البرنامج الأسبوعي'), body, confirmLabel: T('تأكيد') });
+      if (!ok) return;
       const src = JSON.parse(JSON.stringify(state.autoMeals.plan[ui.autoEditDay] || {}));
       const targets = action === 'copy-day-work' ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6];
       targets.forEach(d => { state.autoMeals.plan[d] = JSON.parse(JSON.stringify(src)); });
@@ -853,9 +875,12 @@
 
     if (action === 'show-meal-qr') {
       const code = `MEAL:${actEl.dataset.id}:${(state.session && state.session.uuid) || ''}`;
+      const depotName = actEl.dataset.depot || '';
       App.openSheet(`
         <div class="sheet-title">${escapeHtml(actEl.dataset.label || T('تذكرة الوجبة'))}</div>
         <div class="qr-modal-box">${QRGen.toSvg(code)}</div>
+        ${depotName ? `<div class="xs muted qr-modal-meta">${escapeHtml(depotName)}</div>` : ''}
+        <button type="button" class="btn btn-soft" style="width:100%;margin-top:14px" data-action="close-sheet">${escapeHtml(T('إغلاق'))}</button>
       `);
       return;
     }
@@ -1087,8 +1112,12 @@
       const idx = Number(t.dataset.calcIdx);
       const fld = t.dataset.calcField;
       if (ui.gpaRows[idx]) {
-        ui.gpaRows[idx][fld] = Number(t.value);
-        App.updateCalcResult();
+        if (fld === 'name') {
+          ui.gpaRows[idx].name = t.value;
+        } else {
+          ui.gpaRows[idx][fld] = Number(t.value);
+          App.updateCalcResult();
+        }
       }
     }
   });

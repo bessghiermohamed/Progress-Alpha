@@ -532,6 +532,10 @@
   async function openYearArchiveSheet(preferredDiaId = '') {
     const { escapeHtml, state, ui, api, openSheet, showToast } = App;
     if (!state.session) return;
+    if (state.session.isDemo) {
+      showToast(T('غير متوفر في وضع المعاينة'), '');
+      return;
+    }
 
     // If profile was cached before dias were persisted, fetch academic profile once
     if (!state.profile || !Array.isArray(state.profile.dias) || !state.profile.dias.length) {
@@ -565,6 +569,7 @@
 
   async function selectArchiveYear(diaId, { needGrades = false } = {}) {
     const { state, ui, api, openSheet, showToast } = App;
+    if (state.session && state.session.isDemo) return;
     const dias = (state.profile && Array.isArray(state.profile.dias)) ? state.profile.dias : [];
     const dia = dias.find(d => String(d.id) === String(diaId));
     if (!dia) return;
@@ -594,7 +599,7 @@
 
   async function loadAllArchiveYears() {
     const { state, ui, api, openSheet, showToast } = App;
-    if (!state.session || ui.archiveLoading) return;
+    if (!state.session || state.session.isDemo || ui.archiveLoading) return;
     const dias = (state.profile && Array.isArray(state.profile.dias)) ? state.profile.dias : [];
     const missing = dias.filter(d => !getArchiveEntryForDia(d));
     if (!missing.length) {
@@ -692,8 +697,9 @@
   }
 
   function exportTimetableLockscreen() {
-    const { escapeHtml, DAYS_AR, formatDateISO, getAlgeriaToday, showToast, openSheet, ui } = App;
+    const { escapeHtml, DAYS_AR, formatDateISO, getAlgeriaToday, showToast, openSheet, ui, state } = App;
     const isRtl = global.I18n ? global.I18n.isRtl() : true;
+    const isDark = state.theme === 'dark';
     const dayName = (d) => (global.I18n ? global.I18n.dayName(d) : DAYS_AR[d]);
     const W = 1080, H = 1920;
     const canvas = document.createElement('canvas');
@@ -702,17 +708,15 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) { showToast(T('تعذّر إنشاء الصورة'), 'danger'); return; }
 
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#070B12');
-    bgGrad.addColorStop(0.55, '#0D1526');
-    bgGrad.addColorStop(1, '#09121F');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    const cPrimary = getComputedStyle(document.documentElement).getPropertyValue('--pg-primary').trim() || '#009577';
+    const bgColor = isDark ? '#10161D' : '#F5F6F8';
+    const cardBg = isDark ? '#1A232D' : '#FFFFFF';
+    const rowBg = isDark ? '#222B35' : '#EEF2F3';
+    const titleClr = isDark ? '#F1F5F9' : '#1D1E22';
+    const mutedClr = isDark ? '#94A3B8' : '#5B6470';
+    const pillBg = isDark ? 'rgba(0, 149, 119, 0.2)' : 'rgba(0, 149, 119, 0.12)';
 
-    const glow = ctx.createRadialGradient(W * 0.82, H * 0.12, 10, W * 0.82, H * 0.12, 420);
-    glow.addColorStop(0, 'rgba(16, 185, 129, 0.18)');
-    glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
-    ctx.fillStyle = glow;
+    ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, W, H);
 
     const drawRoundedRect = (x, y, w, h, r, fill) => {
@@ -731,20 +735,21 @@
     const textEdge = isRtl ? W - 76 : 76;
     ctx.direction = isRtl ? 'rtl' : 'ltr';
     ctx.textAlign = isRtl ? 'right' : 'left';
-    ctx.fillStyle = '#10B981';
-    ctx.font = '800 32px "SF Arabic", Cairo, sans-serif';
+    ctx.fillStyle = cPrimary;
+    ctx.font = '800 34px "SF Arabic", Cairo, sans-serif';
     ctx.fillText(T('جدول الحصص الأسبوعي'), textEdge, 405);
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = mutedClr;
     ctx.font = '700 24px "SF Arabic", Cairo, sans-serif';
     ctx.fillText(`${info.displayName || info.fullAr} • ${info.year}`, textEdge, 448);
 
     const activeDays = [0, 1, 2, 3, 4, 5, 6].filter(d => App.getAllClassesForDay(d).length > 0);
     let y = 495;
+    let renderedDays = 0;
 
     if (!activeDays.length) {
-      drawRoundedRect(72, y, W - 144, 150, 28, '#131B2B');
-      ctx.fillStyle = '#94A3B8';
+      drawRoundedRect(72, y, W - 144, 150, 28, cardBg);
+      ctx.fillStyle = mutedClr;
       ctx.textAlign = 'center';
       ctx.font = '700 32px "SF Arabic", Cairo, sans-serif';
       ctx.fillText(T('لا توجد حصص مسجلة بعد'), W / 2, y + 86);
@@ -752,34 +757,35 @@
       for (const d of activeDays) {
         const classes = App.getAllClassesForDay(d);
         const blockH = 74 + classes.length * 88 + 18;
-        if (y + blockH > H - 100) break;
+        if (y + blockH > H - 110) break;
 
-        drawRoundedRect(64, y, W - 128, blockH, 28, '#131B2B');
+        renderedDays += 1;
+        drawRoundedRect(64, y, W - 128, blockH, 28, cardBg);
         const badgeW = 176;
         const badgeX = isRtl ? (W - 92 - badgeW) : 92;
-        drawRoundedRect(badgeX, y + 20, badgeW, 42, 21, 'rgba(16, 185, 129, 0.16)');
-        ctx.fillStyle = '#10B981';
+        drawRoundedRect(badgeX, y + 20, badgeW, 42, 21, pillBg);
+        ctx.fillStyle = cPrimary;
         ctx.textAlign = 'center';
         ctx.font = '900 24px "SF Arabic", Cairo, sans-serif';
         ctx.fillText(dayName(d), badgeX + badgeW / 2, y + 49);
 
         let cy = y + 82;
         for (const c of classes) {
-          drawRoundedRect(88, cy, W - 176, 74, 18, '#1A253A');
+          drawRoundedRect(88, cy, W - 176, 74, 18, rowBg);
           const pillX = isRtl ? 104 : (W - 104 - 138);
-          drawRoundedRect(pillX, cy + 14, 138, 46, 14, 'rgba(56, 189, 248, 0.15)');
-          ctx.fillStyle = '#38BDF8';
+          drawRoundedRect(pillX, cy + 14, 138, 46, 14, cPrimary);
+          ctx.fillStyle = '#FFFFFF';
           ctx.textAlign = 'center';
           ctx.font = '900 24px "SF Arabic", Cairo, sans-serif';
           ctx.fillText(String(c.start || ''), pillX + 69, cy + 45);
 
           const titleX = isRtl ? (W - 110) : 110;
           ctx.textAlign = isRtl ? 'right' : 'left';
-          ctx.fillStyle = '#F1F5F9';
+          ctx.fillStyle = titleClr;
           ctx.font = '900 26px "SF Arabic", Cairo, sans-serif';
           ctx.fillText(String(c.title || '').slice(0, 34), titleX, cy + 34);
 
-          ctx.fillStyle = '#94A3B8';
+          ctx.fillStyle = mutedClr;
           ctx.font = '700 20px "SF Arabic", Cairo, sans-serif';
           const meta = [c.type ? T(c.type) : '', c.room].filter(Boolean).join(' • ');
           if (meta) ctx.fillText(meta.slice(0, 38), titleX, cy + 62);
@@ -790,10 +796,15 @@
       }
     }
 
+    const truncated = activeDays.length > renderedDays;
+    if (truncated) {
+      showToast(T('تم عرض {n} من {total} أيام لتناسب طول الصورة', { n: renderedDays, total: activeDays.length }), '');
+    }
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = mutedClr;
     ctx.font = '800 22px "SF Arabic", Cairo, sans-serif';
-    ctx.fillText('Progress Plus', W / 2, H - 48);
+    ctx.fillText('Progress group 1', W / 2, H - 48);
 
     const fileName = `progress-timetable-${formatDateISO(getAlgeriaToday())}.png`;
     const dataUrl = canvas.toDataURL('image/png');
@@ -801,6 +812,7 @@
     ui.lastExportFileName = fileName;
     openSheet(`
       <div class="sheet-title">${escapeHtml(T('صورة شاشة القفل'))}</div>
+      ${truncated ? `<div class="xs muted" style="margin-bottom:8px">${escapeHtml(T('تم عرض {n} من {total} أيام لتناسب طول الصورة', { n: renderedDays, total: activeDays.length }))}</div>` : ''}
       <img class="tt-export-preview" src="${dataUrl}" alt="" />
       <div class="btn-row">
         <button type="button" class="btn btn-primary" data-action="save-lockscreen-img">${escapeHtml(T('حفظ أو مشاركة'))}</button>
@@ -827,7 +839,7 @@
         const fileUri = writeRes && writeRes.uri;
         if (fileUri && plugins.Share && typeof plugins.Share.share === 'function') {
           await plugins.Share.share({
-            title: T('جدول الحصص الأسبوعي — Progress Plus'),
+            title: T('جدول الحصص الأسبوعي — Progress group 1'),
             text: T('جدول الحصص لشاشة القفل'),
             files: [fileUri],
             dialogTitle: T('حفظ أو مشاركة جدول الحصص')
@@ -927,6 +939,37 @@
 
   function renderStatus() {
     const { $, escapeHtml, state } = App;
+    const regCard = $('statusRegistrationsCard');
+    if (regCard) {
+      const prof = state.profile || {};
+      const dias = Array.isArray(prof.dias) && prof.dias.length
+        ? prof.dias
+        : (prof.dia ? [prof.dia] : []);
+      const curDiaId = prof.dia && prof.dia.id != null ? String(prof.dia.id) : '';
+      regCard.innerHTML = `
+        <div class="section-head">
+          <h3>${escapeHtml(T('تسجيلاتي الجامعية'))}</h3>
+          <span class="tag ${dias.length ? 'tag-blue' : ''}">${dias.length}</span>
+        </div>
+        ${dias.length ? `<div class="stack">${dias.map((d, idx) => {
+          const year = d.anneeAcademiqueCode || d.anneeAcademique || '';
+          const level = pick(d.niveauLibelleLongAr || d.niveauLibelleCourtAr, d.niveauLibelleLongLt) || '';
+          const fil = pick(d.ofLlFiliereArabe, d.ofLlFiliere) || '';
+          const etab = pick(d.llEtablissementArabe, d.llEtablissementLatin) || '';
+          const isCur = curDiaId ? String(d.id) === curDiaId : idx === 0;
+          return `<div class="row-item">
+            <div style="min-width:0;flex:1">
+              <div class="bold sm">${escapeHtml(level || fil || T('تسجيل جامعي'))}</div>
+              <div class="xs muted">${escapeHtml([fil, etab].filter(Boolean).join(' • '))}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              ${year ? `<span class="tag ${isCur ? 'tag-ok' : ''} ltr">${escapeHtml(year)}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>` : `<div class="xs muted">${escapeHtml(T('لا توجد تسجيلات إضافية'))}</div>`}
+      `;
+    }
+
     const groups = state.study.groups || [];
     $('statusGroupsCard').innerHTML = `
       <div class="section-head">
@@ -1037,19 +1080,23 @@
         let wCc = cf && cf.coefficientControleContinu != null ? Number(cf.coefficientControleContinu) : (ccItem ? 0.4 : 0);
         if (wEx + wCc <= 0) { wEx = 1; wCc = 0; }
         else { const s = wEx + wCc; wEx = wEx / s; wCc = wCc / s; }
+        const rawEx = parseNumericGrade(ex.noteExamen ?? ex.note);
+        const rawCc = ccItem ? parseNumericGrade(ccItem.note ?? ccItem.noteCC) : null;
+        const missing = rawEx === null || (wCc > 0 && rawCc === null);
         return {
           name: pick(nameAr, nameFr) || T('مقياس'),
           coef: Number(ex.rattachementMcCoefficient ?? ex.coefficient ?? 1) || 1,
-          exam: ex.noteExamen != null ? Number(ex.noteExamen) : 10,
-          cc: ccItem && (ccItem.note ?? ccItem.noteCC) != null ? Number(ccItem.note ?? ccItem.noteCC) : 10,
+          exam: rawEx !== null ? rawEx : 10,
+          cc: rawCc !== null ? rawCc : 10,
           wEx,
-          wCc
+          wCc,
+          missing
         };
       });
     }
     return [
-      { name: T('مقياس {n}', { n: 1 }), coef: 3, exam: 12, cc: 14, wEx: 0.6, wCc: 0.4 },
-      { name: T('مقياس {n}', { n: 2 }), coef: 2, exam: 7.5, cc: 11, wEx: 0.6, wCc: 0.4 }
+      { name: T('مقياس {n}', { n: 1 }), coef: 3, exam: 12, cc: 14, wEx: 0.6, wCc: 0.4, missing: false },
+      { name: T('مقياس {n}', { n: 2 }), coef: 2, exam: 7.5, cc: 11, wEx: 0.6, wCc: 0.4, missing: false }
     ];
   }
 
@@ -1098,36 +1145,46 @@
     return `<div class="sim-banner hard"><span>${escapeHtml(T('تحتاج {pts} نقطة معامَل لبلوغ 10.00', { pts: stats.deficitPoints.toFixed(2) }))}</span><span class="ltr">${stats.avg.toFixed(2)} / 20</span></div>`;
   }
 
-  function openGpaCalcSheet() {
+  function buildSimRowHtml(r, i) {
+    const { escapeHtml, ICONS } = App;
+    const modMark = (Number(r.exam) || 0) * r.wEx + (Number(r.cc) || 0) * r.wCc;
+    const pctLabel = `${Math.round(r.wEx * 100)}/${Math.round(r.wCc * 100)}`;
+    return `<div class="sim-mod" data-sim-row="${i}">
+      <div class="hero-row" style="gap:6px">
+        <input class="sim-name-inp" type="text" value="${escapeHtml(r.name)}" data-calc-idx="${i}" data-calc-field="name" aria-label="${escapeHtml(T('اسم المقياس'))}" />
+        <button type="button" class="tag ltr" style="border:none;cursor:pointer" data-action="calc-cycle-weight" data-calc-idx="${i}" title="${escapeHtml(T('تغيير الوزن'))}">${pctLabel}</button>
+        <span id="simMod_${i}" class="grade-pill ${modMark >= 10 ? 'grade-pass' : 'grade-fail'}" style="min-width:44px;padding:2px 6px;font-size:11.5px">${modMark.toFixed(2)}</span>
+        <button type="button" class="btn btn-danger-soft btn-xs sim-del-btn" data-action="calc-del-row" data-calc-idx="${i}" aria-label="${escapeHtml(T('حذف'))}">${ICONS.trash}</button>
+      </div>
+      <div class="sim-inputs">
+        <div><span class="sim-mini-lbl">${escapeHtml(T('الامتحان'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="${r.exam}" data-calc-idx="${i}" data-calc-field="exam" /></div>
+        <div><span class="sim-mini-lbl">${escapeHtml(T('المراقبة CC'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="${r.cc}" data-calc-idx="${i}" data-calc-field="cc" ${r.wCc === 0 ? 'disabled' : ''} /></div>
+        <div><span class="sim-mini-lbl">${escapeHtml(T('المعامل'))}</span><input class="sim-mini-inp ltr" type="number" step="0.5" min="1" max="10" value="${r.coef}" data-calc-idx="${i}" data-calc-field="coef" /></div>
+      </div>
+    </div>`;
+  }
+
+  function renderGpaCalcSheet() {
     const { escapeHtml, ICONS, openSheet, ui } = App;
-    ui.gpaRows = buildOfficialSimRows();
     const stats = computeSimStats();
+    const hasMissing = ui.gpaRows.some(r => r.missing);
     openSheet(`
       <div class="sheet-title">
         <span>${escapeHtml(T('محاكي الاستدراك والنجاح'))}</span>
         <span id="calcResultPill" class="grade-pill ${stats.avg >= 10 ? 'grade-pass' : 'grade-fail'}">${stats.avg.toFixed(2)}</span>
       </div>
       <div id="simSummaryBox" class="sim-summary">${renderSimSummaryHtml(stats)}</div>
+      ${hasMissing ? `<div class="xs muted" style="margin:-4px 0 10px">${escapeHtml(T('ملاحظة: بعض النقاط غير متوفرة بعد، يمكنك تعديلها يدوياً للمحاكاة'))}</div>` : ''}
       <div id="calcRowsWrap" class="stack" style="margin-bottom:12px">
-        ${ui.gpaRows.map((r, i) => {
-          const modMark = (Number(r.exam) || 0) * r.wEx + (Number(r.cc) || 0) * r.wCc;
-          const pctLabel = `${Math.round(r.wEx * 100)}/${Math.round(r.wCc * 100)}`;
-          return `<div class="sim-mod">
-            <div class="hero-row">
-              <span class="bold sm" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(r.name)}</span>
-              <span class="tag ltr">${pctLabel}</span>
-              <span id="simMod_${i}" class="grade-pill ${modMark >= 10 ? 'grade-pass' : 'grade-fail'}" style="min-width:44px;padding:2px 6px;font-size:11.5px">${modMark.toFixed(2)}</span>
-            </div>
-            <div class="sim-inputs">
-              <div><span class="sim-mini-lbl">${escapeHtml(T('الامتحان'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="${r.exam}" data-calc-idx="${i}" data-calc-field="exam" /></div>
-              <div><span class="sim-mini-lbl">${escapeHtml(T('المراقبة CC'))}</span><input class="sim-mini-inp ltr" type="number" step="0.25" min="0" max="20" value="${r.cc}" data-calc-idx="${i}" data-calc-field="cc" ${r.wCc === 0 ? 'disabled' : ''} /></div>
-              <div><span class="sim-mini-lbl">${escapeHtml(T('المعامل'))}</span><input class="sim-mini-inp ltr" type="number" step="0.5" min="1" max="10" value="${r.coef}" data-calc-idx="${i}" data-calc-field="coef" /></div>
-            </div>
-          </div>`;
-        }).join('')}
+        ${ui.gpaRows.map((r, i) => buildSimRowHtml(r, i)).join('')}
       </div>
       <button type="button" class="btn btn-soft" style="width:100%" data-action="calc-add-row">${ICONS.plus}<span>${escapeHtml(T('إضافة مقياس'))}</span></button>
     `);
+  }
+
+  function openGpaCalcSheet() {
+    App.ui.gpaRows = buildOfficialSimRows();
+    renderGpaCalcSheet();
   }
 
   function updateCalcResult() {
@@ -1160,6 +1217,8 @@
     renderStatus,
     describeHebergement,
     openGpaCalcSheet,
+    renderGpaCalcSheet,
+    buildSimRowHtml,
     updateCalcResult,
     computeStudyProjection,
     openYearArchiveSheet,

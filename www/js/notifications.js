@@ -42,7 +42,7 @@
     try {
       await plug.createChannel({
         id: NOTIF_CHANNEL_ID,
-        name: T('تنبيهات Progress Plus'),
+        name: T('تنبيهات Progress group 1'),
         description: T('تنبيهات الحصص، الحافلات، الامتحانات، النقاط، والكشوف'),
         importance: 4,
         visibility: 1,
@@ -192,7 +192,7 @@
     const fireAt = new Date(Date.now() + delaySec * 1000);
     await safeSchedulePluginNotifs(plug, [{
       id,
-      title: T('اختبار التذكير المجدول — Progress Plus'),
+      title: T('اختبار التذكير المجدول — Progress group 1'),
       body: T('المنبهات تعمل بنجاح حتى مع إغلاق التطبيق أو قفل الشاشة'),
       channelId: NOTIF_CHANNEL_ID,
       smallIcon: 'ic_stat_webetu',

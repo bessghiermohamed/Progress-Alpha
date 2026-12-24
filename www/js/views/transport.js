@@ -71,7 +71,8 @@
         </div>
         ${(b.stops && b.stops.length) ? `<div class="stops-list">${b.stops.map(s => `<div class="stop-row">${escapeHtml(s)}</div>`).join('')}</div>` : ''}
         ${hasTimes
-          ? `<div class="times-wrap">${b.times.map(t => `<span class="bus-time ${next && next.time === t ? 'next' : ''}">${escapeHtml(t)}</span>`).join('')}</div>`
+          ? `<div class="times-wrap">${b.times.map(t => `<span class="bus-time ${next && next.time === t ? 'next' : ''}">${escapeHtml(t)}</span>`).join('')}</div>
+             ${next ? `<div class="bus-next-meta">${escapeHtml(next.tomorrow ? T('الرحلة القادمة غداً ({t})', { t: next.time }) : (next.diffMin <= 0 ? T('الرحلة القادمة الآن') : T('الرحلة القادمة بعد {m} دقيقة', { m: next.diffMin })))}</div>` : ''}`
           : `<div class="xs muted" style="margin-top:8px">${escapeHtml(T('أوقات الانطلاق غير متوفرة من الخادم — يمكنك إضافة خطك يدوياً بأوقاتك'))}</div>`
         }
       </div>`;

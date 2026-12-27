@@ -122,6 +122,14 @@
           <div id="notifDiagBox">
             <div class="settings-row"><span class="xs muted">${escapeHtml(T('إذن الإشعارات'))}</span><span class="tag">${escapeHtml(T('جاري الفحص...'))}</span></div>
           </div>
+          <div class="settings-divider"></div>
+          <button type="button" class="settings-row settings-row-btn" data-action="open-notif-prefs">
+            <span class="settings-row-copy">
+              <span class="sm bold">${escapeHtml(T('تخصيص أنواع الإشعارات'))}</span>
+              <span class="xs muted">${escapeHtml(T('اختيار تنبيهات النقاط، الإطعام، الدراسة والخدمات'))}</span>
+            </span>
+            <span class="muted dir-chev">${ICONS.chevronLeft}</span>
+          </button>
         </div>
       </div>
 
@@ -210,26 +218,196 @@
     `);
   }
 
-  function openNotifsSheet() {
+  const NOTIF_CAT_META = {
+    grades: {
+      label: 'النقاط',
+      desc: 'صب نقاط الامتحان والمراقبة المستمرة والكشوف والطعون',
+      full: 'النقاط والطعون والكشوف',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+    },
+    meals: {
+      label: 'الإطعام',
+      desc: 'نجاح وفشل وإلغاء الحجز اليدوي والتلقائي والتذكير قبله',
+      full: 'الإطعام والحجوزات',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+    },
+    study: {
+      label: 'الدراسة',
+      desc: 'تحديث الجدول الزمني، الامتحانات، الغيابات والإقصاء والديون',
+      full: 'الدراسة والجدول والغيابات',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+    },
+    services: {
+      label: 'الخدمات',
+      desc: 'الإيواء والنقل الجامعي وتبرئة الذمة وتحديثات التطبيق',
+      full: 'الخدمات والتحديثات',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+    }
+  };
+
+  function getNotifCategoryIcon(cat, tone) {
+    if (tone === 'danger') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    }
+    const meta = NOTIF_CAT_META[cat] || NOTIF_CAT_META.services;
+    return meta.svg;
+  }
+
+  function renderNotifsSheetContent({ markRead = false } = {}) {
+    const { escapeHtml, ICONS, state, ui } = App;
+    const core = global.NotifCore;
+    if (!Array.isArray(state.notifs)) state.notifs = [];
+
+    if (markRead) {
+      ui.notifUnreadSnapshot = state.notifs.filter(n => n && !n.read).map(n => n.id);
+      if (ui.notifUnreadSnapshot.length) {
+        state.notifs.forEach(n => { if (n) n.read = true; });
+        App.saveState();
+      }
+      App.updateNotifDot();
+    }
+
+    const unreadSet = new Set(Array.isArray(ui.notifUnreadSnapshot) ? ui.notifUnreadSnapshot : []);
+    const activeFilter = ui.notifFilter || 'all';
+    const filtered = core ? core.filterNotifications(state.notifs, activeFilter) : state.notifs;
+
+    const filterTabs = [
+      { id: 'all', label: T('الكل') },
+      { id: 'grades', label: T('النقاط') },
+      { id: 'meals', label: T('الإطعام') },
+      { id: 'study', label: T('الدراسة') },
+      { id: 'services', label: T('الخدمات') }
+    ];
+
+    const gearIcon = '<svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+
+    return `
+      <div class="sheet-title">
+        <div class="notif-sheet-head">
+          <span>${escapeHtml(T('الإشعارات'))}</span>
+          ${state.notifs.length ? `<span class="auto-logs-count tabular-nums">${state.notifs.length}</span>` : ''}
+        </div>
+        <div class="notif-sheet-acts">
+          <button type="button" class="icon-btn notif-hdr-btn" data-action="open-notif-prefs" aria-label="${escapeHtml(T('إعدادات الإشعارات'))}" title="${escapeHtml(T('إعدادات الإشعارات'))}">${gearIcon}</button>
+          ${state.notifs.length ? `<button type="button" class="meal-link-btn auto-clear-btn" data-action="clear-notifs">${escapeHtml(T('مسح'))}</button>` : ''}
+        </div>
+      </div>
+      <div class="notif-filters" role="tablist" aria-label="${escapeHtml(T('تصفية الإشعارات'))}">
+        ${filterTabs.map(f => {
+          const cnt = core ? core.filterNotifications(state.notifs, f.id).length : state.notifs.length;
+          return `<button type="button" class="notif-filter-chip ${activeFilter === f.id ? 'active' : ''}" role="tab" aria-selected="${activeFilter === f.id ? 'true' : 'false'}" data-notif-filter="${f.id}">
+            <span>${escapeHtml(f.label)}</span>${f.id !== 'all' && cnt > 0 ? `<span class="notif-chip-cnt tabular-nums">${cnt}</span>` : ''}
+          </button>`;
+        }).join('')}
+      </div>
+      ${filtered.length ? `<div class="notif-list">${filtered.map(n => {
+        const cat = core ? core.inferCategory(n.title, n.category) : (n.category || 'services');
+        const tone = core ? core.inferTone(n.title, n.tone) : (n.tone || 'info');
+        const route = core ? core.inferRoute(cat, n.title, n.route) : n.route;
+        const meta = NOTIF_CAT_META[cat] || NOTIF_CAT_META.services;
+        const isFresh = unreadSet.has(n.id) || n.read === false;
+        const icoCls = tone === 'danger' ? 'is-danger' : (tone === 'warn' ? 'is-warn' : `cat-${cat}`);
+        const hasRoute = Boolean(route && route.tab);
+        const timeBits = [
+          escapeHtml(T(meta.label)),
+          n.date ? `<span class="ltr tabular-nums">${escapeHtml(n.date)}</span>` : '',
+          n.time ? `<span class="ltr tabular-nums">${escapeHtml(n.time)}</span>` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `<button type="button" class="notif-item ${isFresh ? 'is-unread' : ''} ${hasRoute ? 'is-link' : ''}" ${hasRoute ? `data-action="open-notif-item" data-notif-id="${escapeHtml(n.id)}"` : 'disabled'}>
+          <span class="notif-item-ico ${icoCls}" aria-hidden="true">${getNotifCategoryIcon(cat, tone)}</span>
+          <span class="notif-item-body">
+            <span class="notif-item-top">
+              <span class="notif-item-title">${escapeHtml(n.title)}</span>
+              ${isFresh ? '<span class="notif-fresh-dot" aria-label="جديد"></span>' : ''}
+            </span>
+            ${n.body ? `<span class="notif-item-txt">${escapeHtml(n.body)}</span>` : ''}
+            <span class="notif-item-meta">${timeBits}</span>
+          </span>
+          ${hasRoute ? `<span class="notif-item-chev dir-chev" aria-hidden="true">${ICONS.chevronLeft}</span>` : ''}
+        </button>`;
+      }).join('')}</div>` : `
+        <div class="notif-empty">
+          <div class="empty-state" style="padding:20px 10px 12px">${escapeHtml(activeFilter === 'all' ? T('لا توجد إشعارات جديدة') : T('لا توجد إشعارات في هذا القسم'))}</div>
+          ${activeFilter !== 'all'
+            ? `<button type="button" class="btn btn-soft btn-sm" data-notif-filter="all">${escapeHtml(T('عرض كل الإشعارات'))}</button>`
+            : `<button type="button" class="btn btn-soft btn-sm" data-action="send-test-notif">${escapeHtml(T('إرسال إشعار تجريبي'))}</button>`}
+        </div>
+      `}
+    `;
+  }
+
+  function openNotifsSheet(options = {}) {
+    const markRead = options.markRead !== false;
+    App.openSheet(renderNotifsSheetContent({ markRead }));
+  }
+
+  function openNotifPrefsSheet() {
     const { escapeHtml, state, openSheet } = App;
-    state.notifs.forEach(n => { n.read = true; });
-    App.saveState();
-    App.updateNotifDot();
+    const notifOn = Boolean(state.localNotifEnabled);
+    const prefs = typeof App.getNotifPrefs === 'function'
+      ? App.getNotifPrefs()
+      : (global.NotifCore ? global.NotifCore.normalizePrefs(state.notifPrefs) : { grades: true, meals: true, study: true, services: true });
+    const cats = ['grades', 'meals', 'study', 'services'];
+
     openSheet(`
       <div class="sheet-title">
-        <span>${escapeHtml(T('الإشعارات'))}</span>
-        ${state.notifs.length ? `<button type="button" class="btn btn-soft btn-xs" data-action="clear-notifs">${escapeHtml(T('مسح'))}</button>` : ''}
-      </div>
-      ${state.notifs.length ? `<div class="stack">${state.notifs.map(n => `
-        <div class="row-item" style="align-items:flex-start">
-          <div>
-            <div class="bold sm">${escapeHtml(n.title)}</div>
-            <div class="xs muted">${escapeHtml(n.body)}</div>
-          </div>
-          <span class="xs muted ltr">${escapeHtml(n.time)}</span>
+        <div class="notif-sheet-head">
+          <button type="button" class="icon-btn notif-hdr-btn" data-action="open-notifs-back" aria-label="${escapeHtml(T('رجوع'))}">
+            <svg class="dir-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span>${escapeHtml(T('إعدادات الإشعارات'))}</span>
         </div>
-      `).join('')}</div>` : `<div class="empty-state">${escapeHtml(T('لا توجد إشعارات جديدة'))}</div>`}
+      </div>
+
+      <div class="settings-section" style="margin-top:4px">
+        <div class="settings-group">
+          <div class="settings-row">
+            <div>
+              <div class="sm bold">${escapeHtml(T('تنبيهات الهاتف'))}</div>
+              <div class="xs muted">${escapeHtml(T('تفعيل أو إيقاف الإشعارات الفورية على الجهاز'))}</div>
+            </div>
+            <label class="switch">
+              <input id="localNotifToggle" type="checkbox" ${notifOn ? 'checked' : ''} />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="settings-divider"></div>
+          <div id="notifDiagBox">
+            <div class="settings-row"><span class="xs muted">${escapeHtml(T('إذن الإشعارات'))}</span><span class="tag">${escapeHtml(T('جاري الفحص...'))}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-sec-title">${escapeHtml(T('تخصيص الإشعارات حسب النوع'))}</div>
+        <div class="settings-group">
+          ${cats.map((cat, idx) => {
+            const meta = NOTIF_CAT_META[cat];
+            const isOn = Boolean(prefs[cat]);
+            return `
+              ${idx > 0 ? '<div class="settings-divider"></div>' : ''}
+              <div class="settings-row">
+                <div class="notif-pref-lead">
+                  <span class="notif-item-ico cat-${cat}" aria-hidden="true">${meta.svg}</span>
+                  <div class="notif-pref-copy">
+                    <div class="sm bold">${escapeHtml(T(meta.full))}</div>
+                    <div class="xs muted">${escapeHtml(T(meta.desc))}</div>
+                  </div>
+                </div>
+                <label class="switch" aria-label="${escapeHtml(T(meta.full))}">
+                  <input type="checkbox" data-notif-pref="${cat}" ${isOn ? 'checked' : ''} />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-soft notif-test-btn" data-action="send-test-notif">${escapeHtml(T('إرسال إشعار تجريبي'))}</button>
     `);
+    refreshNotifDiagUI();
   }
 
   function openAppealSheet(kind, mcId, title, initialMotif = 1) {
@@ -297,6 +475,7 @@
     openAccountSheet,
     openPolicySheet,
     openNotifsSheet,
+    openNotifPrefsSheet,
     openAppealSheet,
     openAddClassSheet,
     openAddBusSheet

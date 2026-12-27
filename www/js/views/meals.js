@@ -240,6 +240,13 @@
         source: 'app'
       });
       App.saveState();
+      if (typeof App.pushNotif === 'function') {
+        App.pushNotif(
+          T('انتهت فترة الحجز التلقائي'),
+          T('تم إيقاف الحجز التلقائي بعد تاريخ {d}', { d: until }),
+          { category: 'meals', tone: 'warn', route: { tab: 'meals', mealMode: 'auto' } }
+        );
+      }
       return true;
     }
     return false;
@@ -694,6 +701,14 @@
         }
         App.saveState();
         App.renderActiveView();
+        if (added > 0 && typeof App.pushNotif === 'function') {
+          App.pushNotif(
+            T('تم حجز الوجبات تلقائياً'),
+            T('تم حجز {n} وجبة بنجاح (وضع المعاينة)', { n: added }),
+            { category: 'meals', tone: 'ok', route: { tab: 'meals', mealMode: 'auto' } }
+          );
+          App.saveState();
+        }
         if (!silent) {
           showToast(added > 0 ? T('تم حجز {n} وجبة (وضع المعاينة)', { n: added }) : T('لا توجد وجبات ناقصة مطابقة لخطتك في الأيام الـ 3 القادمة'), 'ok');
         }
@@ -829,13 +844,13 @@
       App.renderActiveView();
 
       if (bookedCount > 0 && failedCount === 0) {
-        App.pushNotif(T('حجز الوجبات التلقائي'), T('تم حجز {n} وجبة بنجاح', { n: bookedCount }));
+        App.pushNotif(T('تم حجز الوجبات تلقائياً'), T('تم حجز {n} وجبة بنجاح', { n: bookedCount }), { category: 'meals', tone: 'ok', route: { tab: 'meals', mealMode: 'auto' } });
         if (!silent) showToast(T('تم حجز {n} وجبة بنجاح', { n: bookedCount }), 'ok');
       } else if (bookedCount > 0 && failedCount > 0) {
-        App.pushNotif(T('حجز الوجبات التلقائي'), T('تم حجز {ok} وجبة وتعذّر حجز {fail} (راجع السجل)', { ok: bookedCount, fail: failedCount }));
+        App.pushNotif(T('حجز الوجبات التلقائي'), T('تم حجز {ok} وجبة وتعذّر حجز {fail} (راجع السجل)', { ok: bookedCount, fail: failedCount }), { category: 'meals', tone: 'warn', route: { tab: 'meals', mealMode: 'auto' } });
         if (!silent) showToast(T('تم حجز {ok} وجبة وفشل {fail} — راجع السجل', { ok: bookedCount, fail: failedCount }), '');
       } else if (failedCount > 0) {
-        App.pushNotif(T('تعذّر الحجز التلقائي'), T('فشلت {n} محاولة — راجع سبب الفشل في سجل الحجز التلقائي', { n: failedCount }));
+        App.pushNotif(T('تعذّر الحجز التلقائي'), T('فشلت {n} محاولة — راجع سبب الفشل في سجل الحجز التلقائي', { n: failedCount }), { category: 'meals', tone: 'danger', route: { tab: 'meals', mealMode: 'auto' } });
         if (!silent) showToast(T('تعذّر الحجز ({n} فشل) — راجع السجل للتفاصيل', { n: failedCount }), 'danger');
       }
     } finally {

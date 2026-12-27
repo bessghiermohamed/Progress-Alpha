@@ -177,7 +177,21 @@
       if (res.pendingNotifsJson) {
         const list = JSON.parse(res.pendingNotifsJson);
         if (Array.isArray(list) && list.length) {
-          App.state.notifs = [...list.reverse(), ...(App.state.notifs || [])].slice(0, 40);
+          const core = global.NotifCore;
+          const dzNow = App.getAlgeriaToday();
+          const fallbackDate = App.formatDateISO(dzNow);
+          const normalized = list.map(item => {
+            if (!item || typeof item !== 'object') return item;
+            const cat = core ? core.inferCategory(item.title, item.category) : (item.category || 'services');
+            return {
+              ...item,
+              category: cat,
+              tone: core ? core.inferTone(item.title, item.tone) : (item.tone || 'info'),
+              route: core ? core.inferRoute(cat, item.title, item.route) : (item.route || null),
+              date: item.date || fallbackDate
+            };
+          });
+          App.state.notifs = [...normalized.reverse(), ...(App.state.notifs || [])].slice(0, 60);
           App.updateNotifDot();
           changed = true;
         }
@@ -345,6 +359,8 @@
     ui.autoCustomDepots = false;
     ui.autoLogFilter = 'all';
     ui.autoBookingBusy = false;
+    ui.notifFilter = 'all';
+    ui.notifUnreadSnapshot = [];
     state.personalAbsences = {};
     ui.cardFlipped = false;
     ui.appealTarget = null;
@@ -412,6 +428,13 @@
     if (logFilterBtn) {
       ui.autoLogFilter = logFilterBtn.dataset.autoLogFilter || 'all';
       App.renderAutoMeals();
+      return;
+    }
+
+    const nfBtn = e.target.closest('[data-notif-filter]');
+    if (nfBtn) {
+      ui.notifFilter = nfBtn.dataset.notifFilter || 'all';
+      App.openNotifsSheet({ markRead: false });
       return;
     }
 
@@ -550,9 +573,61 @@
 
     if (action === 'clear-notifs') {
       state.notifs = [];
+      ui.notifFilter = 'all';
+      ui.notifUnreadSnapshot = [];
       App.saveState();
       App.updateNotifDot();
-      App.openNotifsSheet();
+      App.openNotifsSheet({ markRead: false });
+      return;
+    }
+
+    if (action === 'open-notif-prefs') {
+      App.openNotifPrefsSheet();
+      return;
+    }
+
+    if (action === 'open-notifs-back') {
+      App.openNotifsSheet({ markRead: false });
+      return;
+    }
+
+    if (action === 'send-test-notif') {
+      const ok = App.pushNotif(
+        T('إشعار تجريبي من Progress group 1'),
+        T('الإشعارات تعمل بنجاح وستصلك تنبيهات الحجز والنقاط والامتحانات هنا.'),
+        { category: 'services', tone: 'ok', fireOs: true, force: true }
+      );
+      App.saveState();
+      if (ok) showToast(T('تم إرسال إشعار تجريبي'), 'ok');
+      const sheetOpen = !$('sheetBackdrop').classList.contains('hidden');
+      if (sheetOpen && actEl.closest('#sheetContent') && $('sheetContent').querySelector('.notif-filters')) {
+        ui.notifFilter = 'all';
+        App.openNotifsSheet({ markRead: false });
+      }
+      return;
+    }
+
+    if (action === 'open-notif-item') {
+      const nid = actEl.dataset.notifId;
+      const item = (state.notifs || []).find(n => n && String(n.id) === String(nid));
+      if (!item) return;
+      const core = global.NotifCore;
+      const cat = core ? core.inferCategory(item.title, item.category) : (item.category || 'services');
+      const route = core ? core.inferRoute(cat, item.title, item.route) : item.route;
+      if (!route || !route.tab) return;
+      App.closeSheet();
+      if (route.tab === 'meals') {
+        ui.mealMode = route.mealMode === 'auto' ? 'auto' : 'manual';
+        switchTab('meals');
+      } else if (route.tab === 'study') {
+        ui.studyStandalone = true;
+        if (route.gradeKind) ui.gradeKind = route.gradeKind;
+        if (route.ttMode) ui.ttMode = route.ttMode;
+        switchTab('study');
+        if (route.studySub) switchStudyTab(route.studySub);
+      } else {
+        switchTab(route.tab);
+      }
       return;
     }
 
@@ -607,6 +682,11 @@
           const list = target.kind === 'cc' ? state.study.cc : state.study.exams;
           const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(target.mcId));
           if (item) item.recoursDemande = true;
+          App.pushNotif(T('تم إرسال الطعن'), target.title, {
+            category: 'grades',
+            tone: 'info',
+            route: { tab: 'study', studySub: 'grades', gradeKind: target.kind }
+          });
           App.saveState();
           App.closeSheet();
           App.renderGrades();
@@ -622,6 +702,11 @@
         const list = target.kind === 'cc' ? state.study.cc : state.study.exams;
         const item = list.find(g => String(g.mcId ?? g.rattachementMcId ?? g.id) === String(target.mcId));
         if (item) item.recoursDemande = true;
+        App.pushNotif(T('تم إرسال الطعن'), target.title, {
+          category: 'grades',
+          tone: 'info',
+          route: { tab: 'study', studySub: 'grades', gradeKind: target.kind }
+        });
         App.saveState();
         App.closeSheet();
         App.renderGrades();
@@ -877,6 +962,12 @@
               });
             });
           }
+          const mealNames = selected.map(m => T(m.short)).join(' · ');
+          App.pushNotif(
+            T('تم تأكيد حجز الوجبات'),
+            `${mealNames} · ${targetDates.join('، ')}`,
+            { category: 'meals', tone: 'ok', route: { tab: 'meals', mealMode: 'manual' } }
+          );
           App.saveState();
           App.renderMeals();
           showToast(T(targetDates.length === 1 ? 'تم تأكيد الحجز ({n} يوم)' : 'تم تأكيد الحجز ({n} أيام)', { n: targetDates.length }), 'ok');
@@ -899,13 +990,26 @@
         state.reservations = await api.fetchReservations(
           state.session.uuid, state.profile.wilaya, state.profile.residence ?? null, state.session.token, state.session.onouToken
         );
+        const mealNamesLive = selected.map(m => T(m.short)).join(' · ');
+        App.pushNotif(
+          T('تم تأكيد حجز الوجبات'),
+          `${mealNamesLive} · ${targetDates.join('، ')}`,
+          { category: 'meals', tone: 'ok', route: { tab: 'meals', mealMode: 'manual' } }
+        );
         App.saveState();
         syncNativeBackgroundConfig();
         App.scheduleLocalReminders();
         App.renderMeals();
         showToast(T(targetDates.length === 1 ? 'تم تأكيد الحجز ({n} يوم)' : 'تم تأكيد الحجز ({n} أيام)', { n: targetDates.length }), 'ok');
       } catch (err) {
-        showToast(err.message || T('فشل الحجز'), 'danger');
+        const msg = (err && err.message) || T('فشل الحجز');
+        App.pushNotif(T('تعذّر حجز الوجبات'), msg, {
+          category: 'meals',
+          tone: 'danger',
+          route: { tab: 'meals', mealMode: 'manual' }
+        });
+        App.saveState();
+        showToast(msg, 'danger');
       } finally {
         btn.disabled = false;
       }
@@ -970,7 +1074,16 @@
             progresToken: state.session.token
           }));
         }
+        const removed = (state.reservations || []).find(r => String(r.id) === String(id));
+        const remMealId = removed ? App.getReservationMealId(removed) : 0;
+        const remMeal = MEALS.find(m => m.id === remMealId);
+        const remDate = removed ? String(removed.date_reserve || removed.date || '').slice(0, 10) : '';
         state.reservations = (state.reservations || []).filter(r => String(r.id) !== String(id));
+        App.pushNotif(
+          T('تم إلغاء حجز الوجبة'),
+          [remMeal ? T(remMeal.name) : '', remDate].filter(Boolean).join(' · '),
+          { category: 'meals', tone: 'warn', route: { tab: 'meals', mealMode: 'manual' } }
+        );
         App.saveState();
         if (!state.session.isDemo) {
           syncNativeBackgroundConfig();
@@ -979,7 +1092,14 @@
         App.renderMeals();
         showToast(T('تم إلغاء الحجز'), 'ok');
       } catch (err) {
-        showToast(err.message || T('تعذّر إلغاء الحجز'), 'danger');
+        const msg = (err && err.message) || T('تعذّر إلغاء الحجز');
+        App.pushNotif(T('تعذّر إلغاء حجز الوجبة'), msg, {
+          category: 'meals',
+          tone: 'danger',
+          route: { tab: 'meals', mealMode: 'manual' }
+        });
+        App.saveState();
+        showToast(msg, 'danger');
       }
       return;
     }
@@ -1181,6 +1301,18 @@
       state.autoMeals.plan[ui.autoEditDay][mId] = { enabled: true, depotId: t.value };
       App.saveState();
       syncNativeBackgroundConfig();
+      return;
+    }
+    if (t.dataset.notifPref) {
+      const cat = t.dataset.notifPref;
+      if (!state.notifPrefs || typeof state.notifPrefs !== 'object') {
+        state.notifPrefs = { grades: true, meals: true, study: true, services: true };
+      }
+      state.notifPrefs[cat] = Boolean(t.checked);
+      App.saveState();
+      syncNativeBackgroundConfig();
+      App.scheduleLocalReminders();
+      showToast(t.checked ? T('تم تفعيل هذا النوع من الإشعارات') : T('تم إيقاف هذا النوع من الإشعارات'), '');
       return;
     }
   });

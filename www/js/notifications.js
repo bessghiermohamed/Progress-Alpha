@@ -270,11 +270,12 @@
     const examItems = [];
     let nid = 40001;
 
+    const prefs = (global.NotifCore ? global.NotifCore.normalizePrefs(App.state.notifPrefs) : { grades: true, meals: true, study: true, services: true });
     const classLeadMin = Math.max(5, Math.min(120, Number(App.state.classRemindBeforeMin || 15)));
     const leadLabel = classLeadMin === 60 ? T('ساعة') : T('{n} دقيقة', { n: classLeadMin });
 
     // Schedule upcoming classes for the next 14 days (up to 42 reminders)
-    for (let off = 0; off < 14 && classItems.length < 42; off++) {
+    if (prefs.study) for (let off = 0; off < 14 && classItems.length < 42; off++) {
       const d = App.addDays(dzToday, off);
       const classes = App.getAllClassesForDay(d.getDay());
       for (const c of classes) {
@@ -298,7 +299,7 @@
     }
 
     // Schedule favorite bus departures (10 min before departure)
-    const favBuses = App.getAllBuses().filter(b => App.state.favBusIds.includes(String(b.id)));
+    const favBuses = prefs.services ? App.getAllBuses().filter(b => App.state.favBusIds.includes(String(b.id))) : [];
     const perBusCandidates = favBuses.map(bus => {
       const arr = [];
       for (let off = 0; off <= 2; off++) {
@@ -340,7 +341,7 @@
     }
 
     // Schedule exam reminders (evening before at 19:00 + 1 hour before exam)
-    const exams = (App.state.study && App.state.study.examSchedule) || [];
+    const exams = prefs.study ? ((App.state.study && App.state.study.examSchedule) || []) : [];
     for (const ex of exams) {
       if (examItems.length >= 16) break;
       const parsed = parseExamTriggerUtcMs(ex);
@@ -368,7 +369,7 @@
 
     // Schedule anti-waste auto-meal reminders (before daily auto-booking window for unbooked matching days in the 3-day rolling window)
     const antiWasteItems = [];
-    if (App.state.autoMeals && App.state.autoMeals.enabled && App.state.session && App.state.session.uuid && typeof App.getAutoMealScheduleSlots === 'function') {
+    if (prefs.meals && App.state.autoMeals && App.state.autoMeals.enabled && App.state.session && App.state.session.uuid && typeof App.getAutoMealScheduleSlots === 'function') {
       const slots = App.getAutoMealScheduleSlots(App.state.session.uuid);
       const plan = App.state.autoMeals.plan || {};
       const untilDate = String(App.state.autoMeals.untilDate || '').trim();
@@ -545,35 +546,81 @@
     return App.ui.notifDiag;
   }
 
-  function updateNotifDot() {
-    const unread = App.state.notifs.some(n => !n.read);
-    const dot = App.$('notifDot');
-    if (dot) dot.classList.toggle('hidden', !unread);
+  function getNotifPrefs() {
+    if (global.NotifCore) return global.NotifCore.normalizePrefs(App.state.notifPrefs);
+    return { grades: true, meals: true, study: true, services: true };
   }
 
-  function pushNotif(title, body, { fireOs = true } = {}) {
+  function updateNotifDot() {
+    const unreadCount = global.NotifCore
+      ? global.NotifCore.countUnread(App.state.notifs)
+      : (App.state.notifs || []).filter(n => n && !n.read).length;
+    const badgeTxt = global.NotifCore
+      ? global.NotifCore.formatBadgeCount(unreadCount)
+      : (unreadCount > 9 ? '9+' : (unreadCount > 0 ? String(unreadCount) : ''));
+    const dot = App.$('notifDot');
+    if (dot) {
+      dot.classList.toggle('hidden', unreadCount <= 0);
+      dot.classList.toggle('has-count', unreadCount > 0);
+      dot.textContent = badgeTxt;
+    }
+  }
+
+  function pushNotif(title, body, { fireOs = true, category = '', tone = '', route = null, force = false } = {}) {
+    const core = global.NotifCore;
+    const cat = core ? core.inferCategory(title, category) : (category || 'services');
+    const prefs = getNotifPrefs();
+    if (core && !core.shouldPushInApp(prefs, cat, force)) return false;
+
     const now = App.getAlgeriaToday();
+    const dateIso = App.formatDateISO(now);
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
+    const resolvedTone = core ? core.inferTone(title, tone) : (tone || 'info');
+    const resolvedRoute = core ? core.inferRoute(cat, title, route) : route;
+
+    if (!Array.isArray(App.state.notifs)) App.state.notifs = [];
     App.state.notifs.unshift({
       id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       title,
       body,
+      category: cat,
+      tone: resolvedTone,
+      route: resolvedRoute,
+      date: dateIso,
       time: `${hh}:${mm}`,
       read: false
     });
-    App.state.notifs = App.state.notifs.slice(0, 40);
+    App.state.notifs = App.state.notifs.slice(0, 60);
     updateNotifDot();
-    if (fireOs) fireInstantLocalNotif(title, body);
+
+    const shouldOs = core ? core.shouldFireOs(prefs, App.state.localNotifEnabled, cat, force) : (fireOs && App.state.localNotifEnabled);
+    if (fireOs && shouldOs) fireInstantLocalNotif(title, body, { throwOnError: false });
+    return true;
   }
 
-  function emitGroupedChanges(changes, groupTitle) {
+  function emitGroupedChanges(changes, groupTitle, groupOpts = {}) {
     if (!changes.length) return;
+    const cat = groupOpts.category || 'services';
+    const core = global.NotifCore;
+    if (core && !core.shouldPushInApp(getNotifPrefs(), cat, false)) return;
     if (changes.length <= 2) {
-      changes.forEach(ch => pushNotif(ch.title, ch.body, { fireOs: true }));
+      changes.forEach(ch => pushNotif(ch.title, ch.body, {
+        fireOs: true,
+        category: ch.category || cat,
+        tone: ch.tone || groupOpts.tone || 'info',
+        route: ch.route || groupOpts.route || null
+      }));
     } else {
-      changes.forEach(ch => pushNotif(ch.title, ch.body, { fireOs: false }));
-      fireInstantLocalNotif(groupTitle, T('تم رصد {n} تحديثات جديدة — افتح التطبيق للتفاصيل', { n: changes.length }));
+      changes.forEach(ch => pushNotif(ch.title, ch.body, {
+        fireOs: false,
+        category: ch.category || cat,
+        tone: ch.tone || groupOpts.tone || 'info',
+        route: ch.route || groupOpts.route || null
+      }));
+      if (!core || core.shouldFireOs(getNotifPrefs(), App.state.localNotifEnabled, cat, false)) {
+        fireInstantLocalNotif(groupTitle, T('تم رصد {n} تحديثات جديدة — افتح التطبيق للتفاصيل', { n: changes.length }));
+      }
     }
   }
 
@@ -628,7 +675,10 @@
           const label = pick(item.mcLibelleAr || item.rattachementMcMcLibelleAr, item.mcLibelleFr || item.rattachementMcMcLibelleFr) || T('مقياس');
           gradeChanges.push({
             title: prefix === 'ex' ? T('نقطة امتحان جديدة') : T('نقطة مراقبة مستمرة'),
-            body: `${label}: ${strVal}/20`
+            body: `${label}: ${strVal}/20`,
+            category: 'grades',
+            tone: 'ok',
+            route: { tab: 'study', studySub: 'grades', gradeKind: prefix === 'ex' ? 'exams' : 'cc' }
           });
         }
       });
@@ -636,7 +686,7 @@
     scan(newStudy.exams, 'ex');
     scan(newStudy.cc, 'cc');
     App.state.gradeFingerprints = nextMap;
-    emitGroupedChanges(gradeChanges, T('نقاط جديدة في PROGRES'));
+    emitGroupedChanges(gradeChanges, T('نقاط جديدة في PROGRES'), { category: 'grades', tone: 'ok', route: { tab: 'study', studySub: 'grades', gradeKind: 'exams' } });
 
     const prevApp = App.state.appealFingerprints || {};
     const hadPrevApp = Object.keys(prevApp).length > 0;
@@ -649,7 +699,7 @@
       nextApp[key] = st;
       if (hadPrevApp && prevApp[key] && prevApp[key] !== st && st === 'accepted') {
         const name = pick(item.mcLibelleAr, item.mcLibelleFr) || T('مقياس');
-        pushNotif(T('تم قبول الطعن'), T('تمت مراجعة نقطة {name}', { name }));
+        pushNotif(T('تم قبول الطعن'), T('تمت مراجعة نقطة {name}', { name }), { category: 'grades', tone: 'ok', route: { tab: 'study', studySub: 'grades', gradeKind: 'exams' } });
       }
     });
     (newStudy.cc || []).forEach(item => {
@@ -660,7 +710,7 @@
       nextApp[key] = st;
       if (hadPrevApp && prevApp[key] && prevApp[key] !== st && st === 'accepted') {
         const name = pick(item.mcLibelleAr, item.mcLibelleFr) || T('مقياس');
-        pushNotif(T('تم قبول الطعن'), T('تمت مراجعة نقطة المراقبة: {name}', { name }));
+        pushNotif(T('تم قبول الطعن'), T('تمت مراجعة نقطة المراقبة: {name}', { name }), { category: 'grades', tone: 'ok', route: { tab: 'study', studySub: 'grades', gradeKind: 'cc' } });
       }
     });
     App.state.appealFingerprints = nextApp;
@@ -679,7 +729,13 @@
       if (hadPrevCh && prevCh[key] !== sig) {
         const lbl = pick(b.periodeLibelleAr, b.periodeLibelleFr) || T('سداسي');
         const moy = (b.moyenne ?? b.moyenneSn) != null ? T(' • المعدل {moy}', { moy: Number(b.moyenne ?? b.moyenneSn).toFixed(2) }) : '';
-        bilanChanges.push({ title: T('تحديث كشف النقاط'), body: `${lbl}${moy}` });
+        bilanChanges.push({
+          title: T('تحديث كشف النقاط'),
+          body: `${lbl}${moy}`,
+          category: 'grades',
+          tone: 'ok',
+          route: { tab: 'study', studySub: 'bilan' }
+        });
       }
     });
     if (newStudy.bilanAnnuel && (newStudy.bilanAnnuel.moyenne != null || newStudy.bilanAnnuel.moyenneGenerale != null)) {
@@ -689,10 +745,16 @@
       if (hadPrevCh && prevCh['bilanAnn'] !== sig) {
         const moy = Number(ann.moyenne ?? ann.moyenneGenerale).toFixed(2);
         const dec = pick(ann.typeDecisionLibelleAr, ann.typeDecisionLibelleFr);
-        bilanChanges.push({ title: T('صدور/تحديث الكشف السنوي'), body: `${T('المعدل {moy}', { moy })}${dec ? ' • ' + dec : ''}`.trim() });
+        bilanChanges.push({
+          title: T('صدور/تحديث الكشف السنوي'),
+          body: `${T('المعدل {moy}', { moy })}${dec ? ' • ' + dec : ''}`.trim(),
+          category: 'grades',
+          tone: 'ok',
+          route: { tab: 'study', studySub: 'bilan' }
+        });
       }
     }
-    emitGroupedChanges(bilanChanges, T('تحديث في كشوف النقاط'));
+    emitGroupedChanges(bilanChanges, T('تحديث في كشوف النقاط'), { category: 'grades', tone: 'ok', route: { tab: 'study', studySub: 'bilan' } });
 
     const examSchedSig = JSON.stringify((newStudy.examSchedule || []).map(ex => [
       ex.mcLibelleAr || ex.mcLibelleFr || ex.libelle || '',
@@ -702,7 +764,11 @@
     ]));
     nextCh['examSched'] = examSchedSig;
     if (hadPrevCh && prevCh['examSched'] !== examSchedSig && (newStudy.examSchedule || []).length) {
-      pushNotif(T('تحديث روزنامة الامتحانات'), T('تم نشر أو تعديل {n} موعد امتحان', { n: newStudy.examSchedule.length }));
+      pushNotif(T('تحديث روزنامة الامتحانات'), T('تم نشر أو تعديل {n} موعد امتحان', { n: newStudy.examSchedule.length }), {
+        category: 'study',
+        tone: 'info',
+        route: { tab: 'study', studySub: 'timetable', ttMode: 'exams' }
+      });
     }
 
     const ttSig = JSON.stringify((newStudy.timetable || []).map(t => [
@@ -713,7 +779,11 @@
     ]));
     nextCh['tt'] = ttSig;
     if (hadPrevCh && prevCh['tt'] !== ttSig && (newStudy.timetable || []).length) {
-      pushNotif(T('تحديث جدول الحصص'), T('طرأ تغيير على توقيت الحصص الرسمي وتم تحديث التذكيرات'));
+      pushNotif(T('تحديث جدول الحصص'), T('طرأ تغيير على توقيت الحصص الرسمي وتم تحديث التذكيرات'), {
+        category: 'study',
+        tone: 'info',
+        route: { tab: 'study', studySub: 'timetable', ttMode: 'classes' }
+      });
     }
 
     const absArr = newStudy.absences || [];
@@ -722,7 +792,11 @@
     if (hadPrevCh && prevCh['absCount'] !== undefined && Number(absSig) > Number(prevCh['absCount'] || 0)) {
       const latestAbs = absArr[absArr.length - 1];
       const modName = latestAbs && (pick(latestAbs.mcLibelleAr, latestAbs.mcLibelleFr) || latestAbs.matiere || '');
-      pushNotif(T('تسجيل غياب إداري جديد'), modName ? T('{name} (الإجمالي: {n})', { name: modName, n: absSig }) : T('إجمالي الغيابات المسجلة: {n}', { n: absSig }));
+      pushNotif(T('تسجيل غياب إداري جديد'), modName ? T('{name} (الإجمالي: {n})', { name: modName, n: absSig }) : T('إجمالي الغيابات المسجلة: {n}', { n: absSig }), {
+        category: 'study',
+        tone: 'warn',
+        route: { tab: 'study', studySub: 'status' }
+      });
     }
     const excArr = newStudy.exclusions || [];
     const excSig = String(excArr.length);
@@ -730,19 +804,31 @@
     if (hadPrevCh && prevCh['excCount'] !== undefined && Number(excSig) > Number(prevCh['excCount'] || 0)) {
       const latestExc = excArr[excArr.length - 1];
       const modName = latestExc && (pick(latestExc.mcLibelleAr, latestExc.mcLibelleFr) || latestExc.matiere || '');
-      pushNotif(T('تنبيه إقصاء إداري'), modName ? T('تم تسجيل إقصاء في: {name}', { name: modName }) : T('تم تسجيل حالة إقصاء جديدة ({n})', { n: excSig }));
+      pushNotif(T('تنبيه إقصاء إداري'), modName ? T('تم تسجيل إقصاء في: {name}', { name: modName }) : T('تم تسجيل حالة إقصاء جديدة ({n})', { n: excSig }), {
+        category: 'study',
+        tone: 'danger',
+        route: { tab: 'study', studySub: 'status' }
+      });
     }
 
     const debtSig = String((newStudy.debts || []).length);
     nextCh['debtCount'] = debtSig;
     if (hadPrevCh && prevCh['debtCount'] !== undefined && prevCh['debtCount'] !== debtSig) {
-      pushNotif(T('تحديث الديون الأكاديمية'), T('عدد المقاييس: {n}', { n: debtSig }));
+      pushNotif(T('تحديث الديون الأكاديمية'), T('عدد المقاييس: {n}', { n: debtSig }), {
+        category: 'study',
+        tone: 'warn',
+        route: { tab: 'study', studySub: 'status' }
+      });
     }
     if (newStudy.quitus) {
       const qSig = JSON.stringify(['sit_dep', 'sit_bf', 'sit_bc', 'sit_ru', 'sit_brs'].map(k => newStudy.quitus[k] ?? null));
       nextCh['quitus'] = qSig;
       if (hadPrevCh && prevCh['quitus'] !== undefined && prevCh['quitus'] !== qSig) {
-        pushNotif(T('تحديث تبرئة الذمة (Quitus)'), T('تم تغيير حالة إحدى مصالح تبرئة الذمة'));
+        pushNotif(T('تحديث تبرئة الذمة (Quitus)'), T('تم تغيير حالة إحدى مصالح تبرئة الذمة'), {
+          category: 'services',
+          tone: 'info',
+          route: { tab: 'study', studySub: 'status' }
+        });
       }
     }
 
@@ -754,7 +840,11 @@
         if (hadPrevCh && prevCh['hebSig'] !== undefined && prevCh['hebSig'] !== hebSig) {
           const curH = prof.hebergement || (Array.isArray(prof.hebergements) && prof.hebergements[prof.hebergements.length - 1]) || {};
           const dec = pick(curH.decisionAr || curH.situationAr || curH.etatAr, curH.decision || curH.situation || curH.etat);
-          pushNotif(T('تحديث طلب الإيواء الجامعي'), dec ? T('الحالة الجديدة: {dec}', { dec }) : T('طرأ تحديث على وضعية الإيواء والإقامة الجامعية'));
+          pushNotif(T('تحديث طلب الإيواء الجامعي'), dec ? T('الحالة الجديدة: {dec}', { dec }) : T('طرأ تحديث على وضعية الإيواء والإقامة الجامعية'), {
+            category: 'services',
+            tone: 'info',
+            route: { tab: 'study', studySub: 'status' }
+          });
         }
       }
       const transSig = buildTransportSig(prof);
@@ -763,7 +853,11 @@
         if (hadPrevCh && prevCh['transSig'] !== undefined && prevCh['transSig'] !== transSig) {
           const tr = prof.transport || {};
           const dec = pick(tr.decisionAr || tr.etatAr, tr.decision || tr.etat);
-          pushNotif(T('تحديث طلب النقل الجامعي'), dec ? T('الحالة الجديدة: {dec}', { dec }) : T('طرأ تحديث على وضعية اشتراك النقل الجامعي'));
+          pushNotif(T('تحديث طلب النقل الجامعي'), dec ? T('الحالة الجديدة: {dec}', { dec }) : T('طرأ تحديث على وضعية اشتراك النقل الجامعي'), {
+            category: 'services',
+            tone: 'info',
+            route: { tab: 'transport' }
+          });
         }
       }
     }
@@ -773,6 +867,7 @@
 
   Object.assign(App, {
     getLocalNotifPlugin,
+    getNotifPrefs,
     errToStr,
     ensureNotifPermission,
     fireInstantLocalNotif,

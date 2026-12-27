@@ -201,6 +201,15 @@
     }
 
     if (latest && compareVersions(current, latest) < 0) {
+      if (App.state.session && typeof App.pushNotif === 'function') {
+        const upTitle = T('تحديث التطبيق متوفر');
+        const upBody = T('الإصدار v{v} متاح الآن للتحميل', { v: latest });
+        const already = (App.state.notifs || []).some(n => n && n.title === upTitle && n.body === upBody);
+        if (!already) {
+          App.pushNotif(upTitle, upBody, { category: 'services', tone: 'info' });
+          App.saveState();
+        }
+      }
       if (manual || App.state.dismissedUpdateVersion !== latest) {
         showOptionalUpdateSheet({ latestVersion: latest, apkUrl, notes });
       }

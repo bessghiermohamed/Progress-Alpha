@@ -395,6 +395,111 @@
     'مديرية الخدمات الجامعية': { fr: 'Direction des œuvres universitaires', en: 'University Services Office' },
     'السنة الجامعية': { fr: 'Année universitaire', en: 'Academic year' },
     'حالة الاشتراك': { fr: 'Statut d’abonnement', en: 'Subscription status' },
-    'لا يوجد طلب نقل جامعي مسجّل في حسابك': { fr: 'Aucune demande de transport enregistrée', en: 'No transport request on your account' }
+    'لا يوجد طلب نقل جامعي مسجّل في حسابك': { fr: 'Aucune demande de transport enregistrée', en: 'No transport request on your account' },
+
+    // Notification center, categories & preferences
+    'إعدادات الإشعارات': { fr: 'Paramètres des notifications', en: 'Notification settings' },
+    'تصفية الإشعارات': { fr: 'Filtrer les notifications', en: 'Filter notifications' },
+    'تخصيص أنواع الإشعارات': { fr: 'Personnaliser les types d’alertes', en: 'Customize alert categories' },
+    'اختيار تنبيهات النقاط، الإطعام، الدراسة والخدمات': {
+      fr: 'Choisir les alertes notes, repas, études et services',
+      en: 'Choose alerts for grades, meals, study, and services'
+    },
+    'تخصيص الإشعارات حسب النوع': { fr: 'Alertes par catégorie', en: 'Alerts by category' },
+    'تفعيل أو إيقاف الإشعارات الفورية على الجهاز': {
+      fr: 'Activer ou couper les alertes push sur l’appareil',
+      en: 'Turn device push alerts on or off'
+    },
+    'إرسال إشعار تجريبي': { fr: 'Envoyer une alerte test', en: 'Send test notification' },
+    'تم إرسال إشعار تجريبي': { fr: 'Notification test envoyée', en: 'Test notification sent' },
+    'إشعار تجريبي من Progress group 1': { fr: 'Alerte test de Progress group 1', en: 'Test alert from Progress group 1' },
+    'الإشعارات تعمل بنجاح وستصلك تنبيهات الحجز والنقاط والامتحانات هنا.': {
+      fr: 'Les alertes fonctionnent : réservations, notes et examens s’afficheront ici.',
+      en: 'Notifications are working — booking, grade, and exam alerts will appear here.'
+    },
+    'لا توجد إشعارات في هذا القسم': { fr: 'Aucune notification dans cette catégorie', en: 'No notifications in this category' },
+    'عرض كل الإشعارات': { fr: 'Afficher toutes les notifications', en: 'Show all notifications' },
+    'الخدمات': { fr: 'Services', en: 'Services' },
+    'النقاط والطعون والكشوف': { fr: 'Notes, recours et relevés', en: 'Grades, appeals & transcripts' },
+    'صب نقاط الامتحان والمراقبة المستمرة والكشوف والطعون': {
+      fr: 'Publication des examens, CC, relevés et recours',
+      en: 'Exam marks, CC, transcripts, and appeals'
+    },
+    'الإطعام والحجوزات': { fr: 'Restauration et réservations', en: 'Meals & bookings' },
+    'نجاح وفشل وإلغاء الحجز اليدوي والتلقائي والتذكير قبله': {
+      fr: 'Succès, échecs, annulations et rappels de réservation',
+      en: 'Booking success, failure, cancellations, and reminders'
+    },
+    'الدراسة والجدول والغيابات': { fr: 'Études, emploi du temps et absences', en: 'Study, schedule & absences' },
+    'تحديث الجدول الزمني، الامتحانات، الغيابات والإقصاء والديون': {
+      fr: 'Mises à jour d’horaires, examens, absences, exclusions et dettes',
+      en: 'Timetable changes, exams, absences, exclusions, and debts'
+    },
+    'الخدمات والتحديثات': { fr: 'Services et mises à jour', en: 'Services & updates' },
+    'الإيواء والنقل الجامعي وتبرئة الذمة وتحديثات التطبيق': {
+      fr: 'Hébergement, transport, quitus et mises à jour',
+      en: 'Residence, transport, clearance, and app updates'
+    },
+    'تم تفعيل هذا النوع من الإشعارات': { fr: 'Catégorie d’alertes activée', en: 'Alert category enabled' },
+    'تم إيقاف هذا النوع من الإشعارات': { fr: 'Catégorie d’alertes désactivée', en: 'Alert category muted' },
+    'تم تأكيد حجز الوجبات': { fr: 'Repas réservés', en: 'Meals booked' },
+    'تعذّر حجز الوجبات': { fr: 'Échec de réservation des repas', en: 'Meal booking failed' },
+    'تم إلغاء حجز الوجبة': { fr: 'Réservation de repas annulée', en: 'Meal booking cancelled' },
+    'تعذّر إلغاء حجز الوجبة': { fr: 'Impossible d’annuler le repas', en: 'Failed to cancel meal' },
+    'تم حجز الوجبات تلقائياً': { fr: 'Repas réservés automatiquement', en: 'Meals auto-booked' },
+    'تم حجز {n} وجبة بنجاح (وضع المعاينة)': { fr: '{n} repas réservé(s) avec succès (démo)', en: '{n} meal(s) booked successfully (demo)' },
+    'تم حجز {n} وجبة بنجاح': { fr: '{n} repas réservé(s) avec succès', en: '{n} meal(s) booked successfully' },
+    'حجز الوجبات التلقائي': { fr: 'Auto-réservation des repas', en: 'Auto meal booking' },
+    'تم حجز {ok} وجبة وتعذّر حجز {fail} (راجع السجل)': {
+      fr: '{ok} réservé(s), {fail} échoué(s) (voir le journal)',
+      en: '{ok} booked, {fail} failed (check log)'
+    },
+    'تعذّر الحجز التلقائي': { fr: 'Échec de l’auto-réservation', en: 'Auto-booking failed' },
+    'فشلت {n} محاولة — راجع سبب الفشل في سجل الحجز التلقائي': {
+      fr: '{n} tentative(s) échouée(s) — consultez le journal',
+      en: '{n} attempt(s) failed — check the auto-booking log'
+    },
+    'انتهت فترة الحجز التلقائي': { fr: 'Période d’auto-réservation expirée', en: 'Auto-booking period ended' },
+    'تم إيقاف الحجز التلقائي بعد تاريخ {d}': {
+      fr: 'Auto-réservation arrêtée après le {d}',
+      en: 'Auto-booking paused after {d}'
+    },
+    'تم إرسال الطعن': { fr: 'Recours envoyé', en: 'Appeal submitted' },
+    'تحديث التطبيق متوفر': { fr: 'Mise à jour disponible', en: 'App update available' },
+    'الإصدار v{v} متاح الآن للتحميل': { fr: 'La version v{v} est prête à télécharger', en: 'Version v{v} is now available' },
+    'تم قبول الطعن': { fr: 'Recours accepté', en: 'Appeal accepted' },
+    'تمت مراجعة نقطة {name}': { fr: 'Note révisée : {name}', en: 'Grade updated: {name}' },
+    'تمت مراجعة نقطة المراقبة: {name}': { fr: 'Note CC révisée : {name}', en: 'CC grade updated: {name}' },
+    'تحديث روزنامة الامتحانات': { fr: 'Calendrier des examens mis à jour', en: 'Exam schedule updated' },
+    'تم نشر أو تعديل {n} موعد امتحان': { fr: '{n} date(s) d’examen publiée(s)/modifiée(s)', en: '{n} exam slot(s) posted or updated' },
+    'تحديث جدول الحصص': { fr: 'Emploi du temps mis à jour', en: 'Class timetable updated' },
+    'طرأ تغيير على توقيت الحصص الرسمي وتم تحديث التذكيرات': {
+      fr: 'Les horaires officiels ont changé et vos rappels sont à jour',
+      en: 'Official timetable changed and reminders were refreshed'
+    },
+    'تسجيل غياب إداري جديد': { fr: 'Nouvelle absence enregistrée', en: 'New official absence' },
+    '{name} (الإجمالي: {n})': { fr: '{name} (Total : {n})', en: '{name} (Total: {n})' },
+    'إجمالي الغيابات المسجلة: {n}': { fr: 'Total des absences : {n}', en: 'Total absences: {n}' },
+    'تنبيه إقصاء إداري': { fr: 'Alerte d’exclusion', en: 'Exclusion alert' },
+    'تم تسجيل إقصاء في: {name}': { fr: 'Exclusion enregistrée en : {name}', en: 'Exclusion recorded in: {name}' },
+    'تم تسجيل حالة إقصاء جديدة ({n})': { fr: 'Nouvelle exclusion ({n})', en: 'New exclusion recorded ({n})' },
+    'تحديث الديون الأكاديمية': { fr: 'Dettes académiques mises à jour', en: 'Academic debts updated' },
+    'عدد المقاييس: {n}': { fr: 'Nombre de modules : {n}', en: 'Modules count: {n}' },
+    'تحديث تبرئة الذمة (Quitus)': { fr: 'Quitus électronique mis à jour', en: 'Electronic clearance updated' },
+    'تم تغيير حالة إحدى مصالح تبرئة الذمة': {
+      fr: 'Le statut d’un service de quitus a changé',
+      en: 'A clearance office status has changed'
+    },
+    'تحديث طلب الإيواء الجامعي': { fr: 'Demande d’hébergement mise à jour', en: 'Residence request updated' },
+    'تحديث طلب النقل الجامعي': { fr: 'Demande de transport mise à jour', en: 'Transport request updated' },
+    'الحالة الجديدة: {dec}': { fr: 'Nouveau statut : {dec}', en: 'New status: {dec}' },
+    'طرأ تحديث على وضعية الإيواء والإقامة الجامعية': {
+      fr: 'Votre demande de résidence a été mise à jour',
+      en: 'Your residence status has been updated'
+    },
+    'طرأ تحديث على وضعية اشتراك النقل الجامعي': {
+      fr: 'Votre abonnement transport a été mis à jour',
+      en: 'Your transport subscription has been updated'
+    }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

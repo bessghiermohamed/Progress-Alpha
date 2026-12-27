@@ -595,7 +595,16 @@
     updateNotifDot();
 
     const shouldOs = core ? core.shouldFireOs(prefs, App.state.localNotifEnabled, cat, force) : (fireOs && App.state.localNotifEnabled);
-    if (fireOs && shouldOs) fireInstantLocalNotif(title, body, { throwOnError: false });
+    if (fireOs && shouldOs) {
+      if (typeof App.isPushSubscribed === 'function' && App.isPushSubscribed() && typeof App.sendPushNotification === 'function') {
+        App.sendPushNotification({ title, body, category: cat, tone: resolvedTone, route: resolvedRoute, force })
+          .then((sent) => {
+            if (!sent) fireInstantLocalNotif(title, body, { throwOnError: false });
+          });
+      } else {
+        fireInstantLocalNotif(title, body, { throwOnError: false });
+      }
+    }
     return true;
   }
 

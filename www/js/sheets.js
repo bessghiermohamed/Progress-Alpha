@@ -28,7 +28,7 @@
       <div class="settings-row">
         <span class="xs muted">${App.escapeHtml(T('إذن الإشعارات'))}</span>
         <div style="display:flex;align-items:center;gap:6px">
-          ${diag.displayPerm === 'denied' ? `<button type="button" class="btn btn-soft btn-xs" data-action="open-exact-alarm">${App.escapeHtml(T('إعادة المحاولة / الإعدادات'))}</button>` : ''}
+          ${diag.isNative && diag.displayPerm === 'denied' ? `<button type="button" class="btn btn-soft btn-xs" data-action="open-exact-alarm">${App.escapeHtml(T('إعادة المحاولة / الإعدادات'))}</button>` : ''}
           <span class="tag ${permCls}">${App.escapeHtml(permTxt)}</span>
         </div>
       </div>
@@ -362,6 +362,20 @@
 
       <div class="settings-section" style="margin-top:4px">
         <div class="settings-group">
+          <div id="pushStatusBox" class="push-card">
+            <div class="push-card-head">
+              <div class="push-card-copy">
+                <div class="sm bold">${escapeHtml(T('الإشعارات الفورية (Push)'))}</div>
+                <div class="xs muted">${escapeHtml(T('جاري الفحص...'))}</div>
+              </div>
+              <span class="tag">${escapeHtml(T('جاري الفحص...'))}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-group">
           <div class="settings-row">
             <div>
               <div class="sm bold">${escapeHtml(T('تنبيهات الهاتف'))}</div>
@@ -408,6 +422,7 @@
       <button type="button" class="btn btn-soft notif-test-btn" data-action="send-test-notif">${escapeHtml(T('إرسال إشعار تجريبي'))}</button>
     `);
     refreshNotifDiagUI();
+    if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
   }
 
   function openAppealSheet(kind, mcId, title, initialMotif = 1) {

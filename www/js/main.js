@@ -607,6 +607,49 @@
       return;
     }
 
+    if (action === 'enable-push') {
+      actEl.disabled = true;
+      try {
+        await App.enablePushNotifications();
+        showToast(T('تم تفعيل Push Notifications بنجاح'), 'ok');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر تفعيل Push Notifications'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
+        if (typeof App.refreshNotifDiagUI === 'function') App.refreshNotifDiagUI();
+      }
+      return;
+    }
+
+    if (action === 'disable-push') {
+      actEl.disabled = true;
+      try {
+        await App.disablePushNotifications();
+        showToast(T('تم إيقاف Push Notifications'), '');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر إيقاف Push Notifications'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
+      }
+      return;
+    }
+
+    if (action === 'test-push') {
+      actEl.disabled = true;
+      try {
+        await App.sendTestPushNotification();
+        showToast(T('تم إرسال إشعار Push تجريبي'), 'ok');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر إرسال إشعار Push'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
+      }
+      return;
+    }
+
     if (action === 'open-notif-item') {
       const nid = actEl.dataset.notifId;
       const item = (state.notifs || []).find(n => n && String(n.id) === String(nid));
@@ -1311,6 +1354,7 @@
       state.notifPrefs[cat] = Boolean(t.checked);
       App.saveState();
       syncNativeBackgroundConfig();
+      if (typeof App.syncPushPrefs === 'function') App.syncPushPrefs(state.notifPrefs);
       App.scheduleLocalReminders();
       showToast(t.checked ? T('تم تفعيل هذا النوع من الإشعارات') : T('تم إيقاف هذا النوع من الإشعارات'), '');
       return;
@@ -1411,6 +1455,11 @@
     // Check for forced or optional app updates
     if (typeof App.checkForAppUpdates === 'function') {
       App.checkForAppUpdates({ manual: false });
+    }
+
+    // Initialize Web Push Notifications client & handle notification deep links
+    if (typeof App.initPushClient === 'function') {
+      App.initPushClient();
     }
 
     document.addEventListener('visibilitychange', () => {

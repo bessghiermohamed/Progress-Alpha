@@ -500,6 +500,66 @@
     'طرأ تحديث على وضعية اشتراك النقل الجامعي': {
       fr: 'Votre abonnement transport a été mis à jour',
       en: 'Your transport subscription has been updated'
+    },
+
+    // Web Push Notifications
+    'الإشعارات الفورية (Push)': { fr: 'Notifications Push', en: 'Push Notifications' },
+    'تفعيل Push Notifications': { fr: 'Activer les Push', en: 'Enable Push Notifications' },
+    'إرسال Push تجريبي': { fr: 'Envoyer un Push test', en: 'Send test Push' },
+    'إيقاف': { fr: 'Désactiver', en: 'Disable' },
+    'إعادة المحاولة': { fr: 'Réessayer', en: 'Retry' },
+    'مفعّلة': { fr: 'Activées', en: 'Active' },
+    'غير مفعّلة': { fr: 'Inactives', en: 'Off' },
+    'مرفوضة': { fr: 'Refusées', en: 'Blocked' },
+    'أضف للشاشة الرئيسية': { fr: 'Écran d’accueil', en: 'Add to Home' },
+    'غير مدعومة': { fr: 'Non supportées', en: 'Unsupported' },
+    'استلم إشعارات الحجز والنقاط والامتحانات مباشرة على جهازك حتى عند إغلاق الصفحة.': {
+      fr: 'Recevez vos alertes de repas, notes et examens directement même page fermée.',
+      en: 'Receive booking, grade, and exam alerts on your device even when the page is closed.'
+    },
+    'الجهاز مشترك في الإشعارات الفورية حسب الأقسام المختارة أدناه.': {
+      fr: 'Cet appareil reçoit les alertes push selon vos catégories ci-dessous.',
+      en: 'This device is subscribed to push alerts for the selected categories below.'
+    },
+    'إذن الإشعارات مرفوض في المتصفح. اسمح به من إعدادات الموقع بجانب شريط العنوان ثم أعد المحاولة.': {
+      fr: 'Autorisation bloquée. Autorisez les notifications dans les réglages du site puis réessayez.',
+      en: 'Browser permission is blocked. Allow notifications in site settings and retry.'
+    },
+    'على iPhone/iPad: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية» لتفعيل Push Notifications.': {
+      fr: 'Sur iPhone/iPad : touchez Partager puis « Sur l’écran d’accueil » pour activer les Push.',
+      en: 'On iPhone/iPad: tap Share then “Add to Home Screen” to enable Push Notifications.'
+    },
+    'داخل تطبيق Android المثبّت، تعمل التنبيهات الفورية والمجدولة مباشرة عبر نظام الجهاز.': {
+      fr: 'Dans l’app Android installée, les alertes fonctionnent directement via le système.',
+      en: 'Inside the installed Android app, alerts run directly through the device system.'
+    },
+    'المتصفح الحالي أو الاتصال غير الآمن لا يدعم Web Push Notifications.': {
+      fr: 'Ce navigateur ou une connexion non HTTPS ne prend pas en charge Web Push.',
+      en: 'This browser or an insecure connection does not support Web Push Notifications.'
+    },
+    'تم تفعيل Push Notifications بنجاح': { fr: 'Notifications Push activées', en: 'Push Notifications enabled' },
+    'تم إيقاف Push Notifications': { fr: 'Notifications Push désactivées', en: 'Push Notifications disabled' },
+    'تم إرسال إشعار Push تجريبي': { fr: 'Push test envoyé', en: 'Test Push sent' },
+    'تعذّر تفعيل Push Notifications': { fr: 'Impossible d’activer les Push', en: 'Failed to enable Push' },
+    'تعذّر إيقاف Push Notifications': { fr: 'Impossible de désactiver les Push', en: 'Failed to disable Push' },
+    'تعذّر إرسال إشعار Push': { fr: 'Échec de l’envoi du Push', en: 'Failed to send Push' },
+    'تم رفض إذن الإشعارات من المتصفح — فعّله من إعدادات الموقع': {
+      fr: 'Permission refusée — autorisez les notifications dans le navigateur',
+      en: 'Permission denied — enable notifications in browser settings'
+    },
+    'تعذّر الاتصال بخدمة Push Notifications': { fr: 'Service Push inaccessible', en: 'Could not reach Push service' },
+    'مفتاح Push غير متوفر': { fr: 'Clé Push indisponible', en: 'Push key unavailable' },
+    'تعذّر تسجيل عامل الإشعارات (Service Worker)': { fr: 'Échec du Service Worker', en: 'Could not register Service Worker' },
+    'تعذّر حفظ اشتراك Push على الخادم': { fr: 'Échec d’enregistrement Push', en: 'Could not save Push subscription' },
+    'فعّل Push Notifications أولاً': { fr: 'Activez d’abord les Push', en: 'Enable Push Notifications first' },
+    'هذا المتصفح لا يدعم Web Push Notifications': { fr: 'Web Push non supporté par ce navigateur', en: 'Browser does not support Web Push' },
+    'على iPhone/iPad: أضف التطبيق إلى الشاشة الرئيسية أولاً لتفعيل Push Notifications': {
+      fr: 'Sur iPhone/iPad : ajoutez l’app à l’écran d’accueil pour activer les Push',
+      en: 'On iPhone/iPad: add to Home Screen first to enable Push Notifications'
+    },
+    'التنبيهات الفورية مفعّلة مباشرة عبر نظام Android داخل التطبيق المثبّت': {
+      fr: 'Les alertes fonctionnent directement via Android dans l’app installée',
+      en: 'Instant alerts run natively on Android inside the installed app'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

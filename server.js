@@ -2,6 +2,7 @@
 
 const express = require('express');
 const path = require('path');
+const { createPushRouter } = require('./push-service');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -41,6 +42,8 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
+
+app.use('/api/push', createPushRouter());
 
 // Strict allowlisted proxy so browser requests to *.mesrs.dz / *.onou.dz
 // work without CORS or forbidden User-Agent header restrictions.

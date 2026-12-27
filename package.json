@@ -10,6 +10,7 @@
     "lint": "node --check server.js && node --check www/js/api.js && node --check www/js/main.js"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "web-push": "^4.0.0"
   }
 }

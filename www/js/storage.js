@@ -194,8 +194,11 @@
       autoMeals: {
         ...base.autoMeals,
         ...(parsed.autoMeals || {}),
+        durationDays: Number((parsed.autoMeals && parsed.autoMeals.durationDays) ?? 0),
+        untilDate: String((parsed.autoMeals && parsed.autoMeals.untilDate) || ''),
         batchDays: Math.min(3, Math.max(1, Number((parsed.autoMeals && parsed.autoMeals.batchDays) || 3))),
         renewThreshold: Math.min(2, Math.max(0, Number((parsed.autoMeals && parsed.autoMeals.renewThreshold) ?? 0))),
+        logs: Array.isArray(parsed.autoMeals && parsed.autoMeals.logs) ? parsed.autoMeals.logs.slice(0, 40) : [],
         plan: { ...base.autoMeals.plan, ...((parsed.autoMeals && parsed.autoMeals.plan) || {}) }
       }
     };

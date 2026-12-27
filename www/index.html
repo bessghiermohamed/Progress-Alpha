@@ -147,7 +147,7 @@
 
       <!-- Official PROGRES tiles: 2x7 grid, RTL order -->
       <div class="pg-tiles">
-          <button type="button" class="pg-tile" data-nav="study" data-study-sub="timetable">
+          <button type="button" class="pg-tile" data-tile="tt-classes">
             <span class="pg-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v9.5c0 .276.224.5.5.5h15a.5.5 0 0 0 .5-.5V10Zm-11.5 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-7 3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></span>
             <span class="pg-tile-txt" data-i18n>الجدول الزمني</span>
           </button>
@@ -171,13 +171,13 @@
             <span class="pg-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.5 8.5 12 14l8.5-4.452V15.5a1 1 0 1 0 2 0V8.5L12 3ZM5 12.185V16.5C5 18.433 8.134 20 12 20s7-1.567 7-3.5v-4.315l-7 3.666-7-3.666Z"/></svg></span>
             <span class="pg-tile-txt" data-i18n>علامات الامتحانات</span>
           </button>
-          <button type="button" class="pg-tile" data-nav="study" data-study-sub="bilan">
+          <button type="button" class="pg-tile" data-tile="bilan">
             <span class="pg-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.586l-1.707-1.707A1 1 0 0 0 10 5H4Z"/></svg></span>
             <span class="pg-tile-txt" data-i18n>كشف النقاط</span>
           </button>
-          <button type="button" class="pg-tile" data-action="open-gpa-calc">
+          <button type="button" class="pg-tile" data-tile="coefficients">
             <span class="pg-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.05A10 10 0 1 0 21.95 13H12a1 1 0 0 1-1-1V2.05Z"/><path d="M13 2.05V11h8.95A10.004 10.004 0 0 0 13 2.05Z"/></svg></span>
-            <span class="pg-tile-txt" data-i18n>محاكي المعدل</span>
+            <span class="pg-tile-txt" data-i18n>النسبة المئوية للمقاييس</span>
           </button>
           <button type="button" class="pg-tile" data-tile="vacation">
             <span class="pg-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-7H6Zm7 1.5L18.5 9H14a1 1 0 0 1-1-1V3.5Z"/></svg></span>
@@ -287,40 +287,35 @@
     </main>
 
     <!-- 3. Study -->
+    <!-- 3. Dedicated Academic Sections (split per official tile) -->
     <main id="view-study" class="view">
-      <div class="seg" role="tablist">
-        <button type="button" class="seg-btn active" data-study-tab="grades" data-i18n>النقاط</button>
-        <button type="button" class="seg-btn" data-study-tab="bilan" data-i18n>الكشف</button>
-        <button type="button" class="seg-btn" data-study-tab="timetable" data-i18n>التوقيت</button>
-        <button type="button" class="seg-btn" data-study-tab="status" data-i18n>الوضعية</button>
-      </div>
-
-      <!-- Study: Grades & Appeals -->
+      <!-- Study: Grades & Appeals (CC or Exams independently) -->
       <div id="study-grades" class="stack">
-        <div class="seg seg-subtle">
+        <div id="gradesSegWrap" class="seg seg-subtle hidden">
           <button type="button" class="seg-btn active" data-grade-kind="exams" data-i18n>الامتحانات</button>
           <button type="button" class="seg-btn" data-grade-kind="cc" data-i18n>المراقبة المستمرة</button>
         </div>
         <div id="gradesList" class="stack"></div>
       </div>
 
-      <!-- Study: Bilans, Annual, Debts, GPA Calc -->
+      <!-- Study: Official Transcripts (Bilans) -->
       <div id="study-bilan" class="stack hidden">
         <div id="bilanContainer" class="stack"></div>
-        <button type="button" class="btn btn-accent-soft" data-action="open-gpa-calc"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/></svg><span data-i18n>محاكي الاستدراك والنجاح</span></button>
         <div id="bilanArchiveWrap"></div>
-        <div id="debtsCard" class="card"></div>
+        <div id="debtsCard" class="card hidden"></div>
       </div>
 
-      <!-- Study: Timetable & Exam Schedule -->
+      <!-- Study: Timetable OR Exam Schedule independently -->
       <div id="study-timetable" class="stack hidden">
-        <div class="hero-row">
-          <div class="seg seg-subtle" style="flex:1">
+        <div id="ttToolbar" class="hero-row">
+          <div id="ttModeBar" class="seg seg-subtle hidden" style="flex:1">
             <button type="button" class="seg-btn active" data-tt-mode="classes" data-i18n>الحصص</button>
             <button type="button" class="seg-btn" data-tt-mode="exams" data-i18n>الامتحانات</button>
           </div>
-          <button id="btnExportTT" type="button" class="btn btn-soft btn-sm" data-action="export-lockscreen" title="تصدير لشاشة القفل" aria-label="تصدير لشاشة القفل" data-i18n-attr="title,aria-label"><svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n>تصدير</span></button>
-          <button id="btnAddClass" type="button" class="btn btn-accent-soft btn-sm" data-action="open-add-class"><svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n>حصة</span></button>
+          <div style="display:flex;gap:8px;margin-inline-start:auto">
+            <button id="btnExportTT" type="button" class="btn btn-soft btn-sm" data-action="export-lockscreen" title="تصدير لشاشة القفل" aria-label="تصدير لشاشة القفل" data-i18n-attr="title,aria-label"><svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n>تصدير</span></button>
+            <button id="btnAddClass" type="button" class="btn btn-accent-soft btn-sm" data-action="open-add-class"><svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n>حصة</span></button>
+          </div>
         </div>
         <div id="ttClassesWrap" class="stack">
           <div id="ttDayStrip" class="week-strip"></div>
@@ -329,20 +324,8 @@
         <div id="ttExamsWrap" class="stack hidden"></div>
       </div>
 
-      <!-- Study: Groups, Quitus, Residence Renewal, Discipline -->
+      <!-- Study: Full Administrative Status Summary -->
       <div id="study-status" class="stack hidden">
-        <div class="card bourse-entry-card">
-          <div class="bourse-entry-head">
-            <div class="bourse-entry-ico" aria-hidden="true">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
-            </div>
-            <div style="min-width:0;flex:1">
-              <div class="bold sm" data-i18n>مساعد ملف المنحة الجامعية (PDF)</div>
-              <div class="xs muted" data-i18n>اجمع صور وثائق المنحة في ملف PDF واحد مضغوط وجاهز لـ PROGRES</div>
-            </div>
-          </div>
-          <button type="button" class="btn btn-accent-soft btn-sm" data-action="open-bourse-pdf" data-i18n>تجهيز ملف المنحة PDF</button>
-        </div>
         <div id="statusRegistrationsCard" class="card"></div>
         <div id="statusGroupsCard" class="card"></div>
         <div id="statusResidenceCard" class="card"></div>
@@ -351,12 +334,15 @@
       </div>
     </main>
 
-    <!-- 4. Meals -->
+    <!-- 4. Meals (Manual ONOU Booking + Integrated Auto Meal Booking) -->
     <main id="view-meals" class="view">
       <div class="meals-top-bar">
-        <div class="seg" style="flex:1">
-          <button type="button" class="seg-btn active" data-meal-mode="manual" data-i18n>حجز يدوي</button>
-          <button type="button" class="seg-btn" data-meal-mode="auto" data-i18n>حجز تلقائي</button>
+        <div id="mealsModeBar" class="seg seg-subtle meals-mode-seg" role="tablist" aria-label="وضع الإطعام" data-i18n-attr="aria-label">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-meal-mode="manual" data-i18n>حجز يدوي</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-meal-mode="auto">
+            <span class="meal-mode-dot" id="mealsAutoDot" aria-hidden="true"></span>
+            <span data-i18n>حجز تلقائي</span>
+          </button>
         </div>
         <button id="btnRefreshDepots" type="button" class="icon-btn" data-action="refresh-meals" aria-label="تحديث المطاعم" title="تحديث المطاعم" data-i18n-attr="aria-label,title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -365,72 +351,129 @@
 
       <div id="depotsStatusBanner" class="hidden"></div>
 
-      <!-- Manual Meal Booking (Clean 3-Step Flow) -->
-      <div id="meals-manual" class="card meal-card stack">
-        <div class="meal-step">
-          <div class="meal-step-lbl" data-i18n>1. اختر الأيام</div>
-          <div id="manualDayPills" class="day-pills"></div>
+      <!-- 4a. Manual Meal Booking Pane -->
+      <div id="mealsManualPane" class="stack">
+        <div id="meals-manual" class="card meal-card stack">
+          <div class="meal-step">
+            <div class="meal-step-lbl" data-i18n>1. اختر الأيام</div>
+            <div id="manualDayPills" class="day-pills"></div>
+          </div>
+
+          <div class="meal-step">
+            <div class="meal-step-lbl" data-i18n>2. اختر الوجبات</div>
+            <div id="manualSlots"></div>
+          </div>
+
+          <div id="manualDepotBox" class="meal-step"></div>
+
+          <button id="btnConfirmManualMeal" type="button" class="btn btn-primary" data-action="book-manual" data-i18n>تأكيد الحجز</button>
         </div>
 
-        <div class="meal-step">
-          <div class="meal-step-lbl" data-i18n>2. اختر الوجبات</div>
-          <div id="manualSlots"></div>
+        <!-- Upcoming Reservations -->
+        <div class="card meal-card">
+          <div class="section-head">
+            <h3 data-i18n>حجوزاتي</h3>
+            <span id="reservationsCount" class="tag tag-ok">0</span>
+          </div>
+          <div id="reservationsList" class="stack" style="gap:10px"></div>
         </div>
-
-        <div id="manualDepotBox" class="meal-step"></div>
-
-        <button id="btnConfirmManualMeal" type="button" class="btn btn-primary" data-action="book-manual" data-i18n>تأكيد الحجز</button>
       </div>
 
-      <!-- Auto Weekly Meal Booking (Calm & Organized) -->
-      <div id="meals-auto" class="stack hidden" style="gap:12px">
-        <div class="card meal-card stack">
-          <div class="hero-row">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span class="bold" style="font-size:14.5px" data-i18n>الحجز التلقائي</span>
-              <span id="autoMealStatusTag" class="tag" data-i18n>متوقف</span>
+      <!-- 4b. Integrated Auto Meal Booking Pane -->
+      <div id="mealsAutoPane" class="stack hidden">
+        <!-- Hero Activation + 3-Day Rolling Preview + Duration -->
+        <div class="card meal-card auto-hero-card">
+          <div class="auto-hero-top">
+            <div class="auto-hero-lead">
+              <span id="autoHeroIco" class="auto-hero-ico" aria-hidden="true">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+              </span>
+              <div class="auto-hero-copy">
+                <div class="auto-hero-title" data-i18n>الحجز التلقائي</div>
+                <div id="autoHeroSub" class="auto-hero-sub"></div>
+              </div>
             </div>
-            <label class="switch">
+            <label class="switch" aria-label="تفعيل الحجز التلقائي" data-i18n-attr="aria-label">
               <input id="autoMealToggle" type="checkbox" />
               <span class="switch-track"></span>
             </label>
           </div>
-          <div id="autoScheduleInfo" class="hidden"></div>
-          <div class="meal-auto-controls">
-            <div class="meal-auto-ctrl-row">
-              <span class="xs muted bold" data-i18n>مدة الدفعة</span>
-              <div id="autoBatchPills" class="auto-pill-group"></div>
+
+          <div class="auto-divider"></div>
+
+          <!-- Live Next 3 Open Days Preview (+1..+3 Algeria Time) -->
+          <div class="auto-preview-sec">
+            <div class="auto-section-meta">
+              <span class="auto-micro-lbl" data-i18n>الأيام الـ 3 القادمة في PROGRES</span>
+              <span id="autoPreviewMeta" class="auto-meta-val tabular-nums"></span>
             </div>
-            <div class="meal-auto-ctrl-row">
-              <span class="xs muted bold" data-i18n>وقت التجديد</span>
-              <div id="autoThreshPills" class="auto-pill-group"></div>
+            <div id="autoPreviewWindow" class="auto-preview-grid"></div>
+          </div>
+
+          <div class="auto-divider"></div>
+
+          <!-- Duration Control -->
+          <div class="auto-duration-sec">
+            <div class="auto-section-meta">
+              <span class="auto-micro-lbl" data-i18n>مدة الاستمرار</span>
+              <span id="autoDurationSummary" class="auto-meta-val tabular-nums"></span>
+            </div>
+            <div id="autoDurationPills" class="auto-duration-grid"></div>
+            <div id="autoUntilDateRow" class="auto-until-row hidden">
+              <label for="autoUntilDate" class="xs muted bold" data-i18n>تاريخ الانتهاء</label>
+              <input id="autoUntilDate" type="date" class="input ltr auto-date-inp" />
             </div>
           </div>
         </div>
 
-        <div class="card meal-card stack">
-          <div class="meal-step-row">
-            <span class="bold sm" data-i18n>البرنامج الأسبوعي</span>
-            <div style="display:flex;gap:6px">
-              <button type="button" class="meal-link-btn" data-action="copy-day-work" data-i18n>نسخ لأحد–خميس</button>
-              <span class="xs muted">•</span>
-              <button type="button" class="meal-link-btn" data-action="copy-day-all" data-i18n>لكل الأسبوع</button>
-            </div>
+        <!-- Weekly Rules Builder -->
+        <div class="card meal-card auto-plan-card">
+          <div class="auto-section-meta">
+            <h3 class="auto-card-title" data-i18n>البرنامج الأسبوعي</h3>
+            <span id="autoPlanStats" class="auto-meta-val tabular-nums"></span>
           </div>
-          <div id="autoWeekStrip" class="week-strip"></div>
-          <div id="autoDaySlots"></div>
-          <div id="autoDepotBox"></div>
-          <button id="btnRunAutoNow" type="button" class="btn btn-primary" data-action="run-auto-now" data-i18n>حجز الدفعة الآن</button>
-        </div>
-      </div>
 
-      <!-- Upcoming Reservations -->
-      <div class="card meal-card">
-        <div class="section-head">
-          <h3 data-i18n>حجوزاتي</h3>
-          <span id="reservationsCount" class="tag tag-ok">0</span>
+          <div id="autoWeekStrip" class="auto-week-strip"></div>
+
+          <div class="auto-day-editor">
+            <div class="auto-section-meta">
+              <span id="autoEditDayLabel" class="auto-micro-lbl"></span>
+            </div>
+            <div id="autoDaySlots"></div>
+            <div id="autoDepotBox"></div>
+          </div>
+
+          <div class="auto-copy-row">
+            <button type="button" class="auto-copy-btn" data-action="copy-day-work" data-i18n>نسخ لأحد–خميس</button>
+            <button type="button" class="auto-copy-btn" data-action="copy-day-all" data-i18n>تطبيق على الأسبوع</button>
+          </div>
         </div>
-        <div id="reservationsList" class="stack" style="gap:10px"></div>
+
+        <!-- Immediate Live Check & Booking CTA -->
+        <button id="btnRunAutoNow" type="button" class="btn btn-primary auto-run-btn" data-action="run-auto-now">
+          <svg class="svg-ico sm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="btnRunAutoNowLabel" data-i18n>فحص وحجز الأيام المتاحة الآن</span>
+        </button>
+
+        <!-- Execution History (Flat Hairline Rows) -->
+        <div class="card meal-card auto-logs-card">
+          <div class="section-head">
+            <div class="auto-logs-head">
+              <h3 class="auto-card-title" data-i18n>سجل الحجز التلقائي</h3>
+              <span id="autoLogsCount" class="auto-meta-val tabular-nums">0</span>
+            </div>
+            <button id="btnClearAutoLogs" type="button" class="meal-link-btn auto-clear-btn" data-action="clear-auto-logs" data-i18n>مسح</button>
+          </div>
+          <div class="seg seg-subtle auto-log-seg">
+            <button type="button" class="seg-btn active" data-auto-log-filter="all" data-i18n>الكل</button>
+            <button type="button" class="seg-btn" data-auto-log-filter="ok" data-i18n>الناجحة</button>
+            <button type="button" class="seg-btn" data-auto-log-filter="fail" data-i18n>الفاشلة</button>
+          </div>
+          <div id="autoLogsList" class="auto-log-list"></div>
+        </div>
+
+        <!-- Quiet Background Capability Footnote -->
+        <div id="autoEnvNotice" class="auto-foot-note"></div>
       </div>
     </main>
 

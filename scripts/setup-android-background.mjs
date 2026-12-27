@@ -72,7 +72,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class BackgroundSyncWorker extends Worker {
     public static final String PREFS_NAME = "progress_plus_bg_sync";
     public static final String WORK_NAME = "progress_plus_bg_sync_work";
-    public static final String WORK_SPEC_VERSION = "60m_gentle_v2";
+    public static final String WORK_SPEC_VERSION = "60m_gentle_v3";
     private static final String CHANNEL_ID = "progress_alerts_v2";
     private static final String WEBETU_INFOS = "https://api-webetu.mesrs.dz/api/infos";
     private static final String DEFAULT_ONOU_BASE = "https://gs-api.onou.dz/api";
@@ -640,18 +640,62 @@ public class BackgroundSyncWorker extends Worker {
         return String.format(Locale.US, "%02d:%02d", m / 60, m % 60);
     }
 
+    private void pushAutoLogBg(SharedPreferences prefs, String date, int mealId, String depotName, String status, String reason) {
+        try {
+            JSONArray q = new JSONArray(prefs.getString("pendingAutoLogsJson", "[]"));
+            TimeZone tz = TimeZone.getTimeZone("Africa/Algiers");
+            SimpleDateFormat dtFmt = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            dtFmt.setTimeZone(tz);
+            JSONObject item = new JSONObject();
+            item.put("id", "bglog_" + System.currentTimeMillis() + "_" + mealId + "_" + (int) (Math.random() * 9999));
+            item.put("at", dtFmt.format(Calendar.getInstance(tz).getTime()));
+            item.put("date", date != null ? date : "");
+            item.put("mealId", mealId);
+            item.put("depotName", depotName != null ? depotName : "");
+            item.put("status", "ok".equals(status) ? "ok" : "fail");
+            item.put("reason", reason != null ? reason : "");
+            item.put("source", "bg");
+            q.put(item);
+            if (q.length() > 40) {
+                JSONArray trimmed = new JSONArray();
+                for (int i = q.length() - 40; i < q.length(); i++) {
+                    trimmed.put(q.opt(i));
+                }
+                q = trimmed;
+            }
+            prefs.edit().putString("pendingAutoLogsJson", q.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private String extractOnouErrorMsg(HttpResp resp, String lang) {
+        if (resp == null) return tr(lang, "تعذّر الاتصال بخادم ONOU", "Impossible de joindre l'ONOU", "Could not reach ONOU server");
+        try {
+            if (resp.body != null && resp.body.trim().startsWith("{")) {
+                JSONObject obj = new JSONObject(resp.body.trim());
+                String m = firstNonEmpty(obj, "message", "error", "msg", "detail");
+                if (!m.isEmpty()) return m;
+            }
+        } catch (Exception ignored) {}
+        if (resp.status == 401 || resp.status == 403) {
+            return tr(lang, "انتهت جلسة الإطعام في الخلفية", "Session restauration expirée", "Meals session expired");
+        }
+        if (isPressureStatus(resp.status)) {
+            return tr(lang, "ضغط مؤقت على خادم ONOU", "Serveur ONOU saturé", "ONOU server busy");
+        }
+        return tr(lang, "رفض خادم ONOU الحجز (HTTP " + resp.status + ")", "Refus serveur ONOU (HTTP " + resp.status + ")", "ONOU server rejected booking (HTTP " + resp.status + ")");
+    }
+
     private boolean maybeSendAntiWasteAlert(SharedPreferences prefs, JSONObject autoMeals, String uuid, Calendar todayCal, String todayISO, SimpleDateFormat isoFmt, long now) {
         if (todayISO.equals(prefs.getString("antiWasteAlertDate", ""))) return false;
-        String lastAutoDate = autoMeals.optString("lastAutoDate", "");
-        if (todayISO.equals(lastAutoDate)) return false;
+
+        String untilDate = autoMeals.optString("untilDate", "");
+        if (!untilDate.isEmpty() && todayISO.compareTo(untilDate) > 0) return false;
 
         int dzNowMin = todayCal.get(Calendar.HOUR_OF_DAY) * 60 + todayCal.get(Calendar.MINUTE);
         int antiWasteMin = getAntiWasteMinuteOfDay(uuid);
-        // Only fire at or after (autoBookMin - 15) on the user's renewal day
+        // Only fire at or after (autoBookMin - 15) on the day
         if (dzNowMin < antiWasteMin) return false;
 
-        int renewThreshold = Math.min(2, Math.max(0, autoMeals.optInt("renewThreshold", 0)));
-        int batchDays = Math.min(3, Math.max(1, autoMeals.optInt("batchDays", 3)));
         JSONObject plan = autoMeals.optJSONObject("plan");
         if (plan == null) return false;
 
@@ -663,19 +707,15 @@ public class BackgroundSyncWorker extends Worker {
                 if (!dt.isEmpty()) knownDates.add(dt);
             }
         }
-        int futureCovered = 0;
-        for (String dt : knownDates) {
-            if (dt.compareTo(todayISO) > 0) futureCovered++;
-        }
-        if (futureCovered > renewThreshold) return false;
 
         String lang = getAppLang(prefs);
         List<String> targetDayNames = new ArrayList<>();
         boolean hasWeekend = false;
-        for (int off = 1; off <= batchDays; off++) {
+        for (int off = 1; off <= 3; off++) {
             Calendar d = (Calendar) todayCal.clone();
             d.add(Calendar.DAY_OF_MONTH, off);
             String iso = isoFmt.format(d.getTime());
+            if (!untilDate.isEmpty() && iso.compareTo(untilDate) > 0) continue;
             if (knownDates.contains(iso)) continue;
             int jsDay = d.get(Calendar.DAY_OF_WEEK) - 1;
             JSONObject dayPlan = plan.optJSONObject(String.valueOf(jsDay));
@@ -701,17 +741,18 @@ public class BackgroundSyncWorker extends Worker {
             if (i > 0) daysStr.append(sep);
             daysStr.append(targetDayNames.get(i));
         }
-        String batchText = batchDays == 1
+        int cnt = targetDayNames.size();
+        String batchText = cnt == 1
             ? tr(lang, "يوم واحد", "1 jour", "1 day")
-            : (batchDays == 2 ? tr(lang, "يومين متتاليين", "2 jours consécutifs", "2 consecutive days") : tr(lang, "3 أيام متتالية", "3 jours consécutifs", "3 consecutive days"));
+            : (cnt == 2 ? tr(lang, "يومين", "2 jours", "2 days") : tr(lang, "3 أيام", "3 jours", "3 days"));
         String slotStr = formatMinuteOfDay(getAutoBookMinuteOfDay(uuid));
         String title = hasWeekend
             ? tr(lang, "تنبيه قبل الحجز التلقائي (بعد 15 دقيقة) • الويكند", "Rappel avant auto-réservation (dans 15 min) • Week-end", "Auto-booking reminder (in 15 min) • Weekend")
             : tr(lang, "تنبيه قبل الحجز التلقائي (بعد 15 دقيقة)", "Rappel avant auto-réservation (dans 15 min)", "Auto-booking reminder (in 15 min)");
         String body = tr(lang,
-            "سيتم الحجز التلقائي لـ " + batchText + " (" + daysStr + ") الساعة " + slotStr + "، تأكد من إلغاء الحجز التلقائي إذا لم تكن ستستفيد من الحجوزات 😁",
-            "Réservation auto prévue pour " + batchText + " (" + daysStr + ") à " + slotStr + ". Désactivez-la si vous ne prenez pas vos repas 😁",
-            "Auto-booking will reserve " + batchText + " (" + daysStr + ") at " + slotStr + ". Pause it if you won't use these meals 😁");
+            "سيتم فحص وحجز " + batchText + " (" + daysStr + ") الساعة " + slotStr + "، تأكد من إيقاف الحجز التلقائي إذا لم تكن ستستفيد من الوجبات 😁",
+            "Vérification et réservation auto prévues pour " + batchText + " (" + daysStr + ") à " + slotStr + ". Désactivez-la si vous ne prenez pas vos repas 😁",
+            "Auto-booking will check and reserve " + batchText + " (" + daysStr + ") at " + slotStr + ". Pause it if you won't use these meals 😁");
 
         // Give the user a guaranteed 15-minute grace window to cancel before booking runs
         prefs.edit()
@@ -723,38 +764,47 @@ public class BackgroundSyncWorker extends Worker {
     }
 
     private void runAutoMealBooking(SharedPreferences prefs, String progresToken, String uuid, long now) throws Exception {
+        String lang = getAppLang(prefs);
         String wilaya = prefs.getString("wilaya", "");
         String residence = prefs.getString("residence", "");
         if ((wilaya == null || wilaya.isEmpty()) && (residence == null || residence.isEmpty())) return;
 
         JSONObject autoMeals = parseJsonObject(prefs.getString("autoMealsJson", "{}"));
-        String defaultDepot = autoMeals.optString("defaultDepotId", "");
-        if (defaultDepot.isEmpty()) return;
-
         TimeZone tz = TimeZone.getTimeZone("Africa/Algiers");
         Calendar todayCal = Calendar.getInstance(tz);
         SimpleDateFormat isoFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         isoFmt.setTimeZone(tz);
         String todayISO = isoFmt.format(todayCal.getTime());
 
-        String lastAutoDate = autoMeals.optString("lastAutoDate", "");
-        if (todayISO.equals(lastAutoDate)) return;
+        // Check configured duration limit before inspecting ONOU
+        String untilDate = autoMeals.optString("untilDate", "");
+        if (!untilDate.isEmpty() && todayISO.compareTo(untilDate) > 0) {
+            autoMeals.put("expired", true);
+            prefs.edit()
+                .putBoolean("autoMealsEnabled", false)
+                .putString("autoMealsJson", autoMeals.toString())
+                .apply();
+            String expReason = tr(lang, "انتهت فترة الحجز التلقائي المحددة (" + untilDate + ")", "Période d'auto-réservation expirée (" + untilDate + ")", "Auto-booking duration expired (" + untilDate + ")");
+            pushAutoLogBg(prefs, todayISO, 0, "", "fail", expReason);
+            recordAndNotify(prefs, tr(lang, "حجز الوجبات التلقائي", "Auto-réservation repas", "Auto meal booking"), expReason, true);
+            return;
+        }
 
-        // If we already verified today that enough future days are booked, skip ONOU for the rest of today
-        if (todayISO.equals(prefs.getString("mealVerifiedOkDate", ""))) return;
+        String defaultDepot = autoMeals.optString("defaultDepotId", "");
+        if (defaultDepot.isEmpty()) return;
 
-        // 1. Fallback 15-min pre-booking anti-waste alert (zero ONOU requests; grants 15-min grace period if just sent)
+        // 1. 15-min pre-booking reminder (zero ONOU requests; grants 15-min grace period if just sent)
         if (maybeSendAntiWasteAlert(prefs, autoMeals, uuid, todayCal, todayISO, isoFmt, now)) {
             return;
         }
 
-        // 2. Staggered per-user booking slot (08:30 - 22:00 Algeria time) + 15-min grace guard:
+        // 2. Staggered per-user booking slot (08:30 - 22:00 Algeria time) + 15-min grace guard
         int dzNowMin = todayCal.get(Calendar.HOUR_OF_DAY) * 60 + todayCal.get(Calendar.MINUTE);
         int userBookMin = getAutoBookMinuteOfDay(uuid);
         if (dzNowMin < userBookMin) return;
         if (now < prefs.getLong("deferBookingUntilMs", 0L)) return;
 
-        // Throttle ONOU checks to at most once every 2 hours after the user's personal booking slot
+        // Throttle ONOU checks to at most once every 2 hours
         if ((now - prefs.getLong("lastMealCheckMs", 0L)) < (2L * 60L * 60L * 1000L)) return;
         prefs.edit().putLong("lastMealCheckMs", now).apply();
 
@@ -769,12 +819,16 @@ public class BackgroundSyncWorker extends Worker {
             }
         }
 
+        // Always inspect live ONOU reservations first before booking
         JSONArray existingRes = fetchOnouReservations(prefs, onouBase, uuid, wilaya, residence, progresToken, onouToken);
-        if (existingRes == null) return; // Network error or server busy
+        if (existingRes == null) {
+            pushAutoLogBg(prefs, todayISO, 0, "", "fail",
+                tr(lang, "تعذّر فحص الحجوزات الحالية من خادم ONOU", "Impossible de vérifier les réservations sur ONOU", "Could not verify current reservations from ONOU"));
+            return;
+        }
 
         Set<String> futureDays = new HashSet<>();
         Set<String> existingKeys = new HashSet<>();
-
         for (int i = 0; i < existingRes.length(); i++) {
             JSONObject r = existingRes.optJSONObject(i);
             if (r == null) continue;
@@ -785,29 +839,17 @@ public class BackgroundSyncWorker extends Worker {
             if (!dt.isEmpty() && mealId > 0) existingKeys.add(dt + "_" + mealId);
         }
 
-        int renewThreshold = Math.min(2, Math.max(0, autoMeals.optInt("renewThreshold", 0)));
-        if (futureDays.size() > renewThreshold) {
-            JSONArray knownArr = new JSONArray();
-            for (String dt : futureDays) knownArr.put(dt);
-            autoMeals.put("knownBookedDates", knownArr);
-            prefs.edit()
-                .putString("autoMealsJson", autoMeals.toString())
-                .putString("mealVerifiedOkDate", todayISO)
-                .apply();
-            return;
-        }
-
-        int batchDays = Math.min(3, Math.max(1, autoMeals.optInt("batchDays", 3)));
         JSONObject plan = autoMeals.optJSONObject("plan");
         if (plan == null) return;
+        JSONObject depotNames = autoMeals.optJSONObject("depotNames");
 
-        Map<String, List<String>> groups = new HashMap<>();
-        Map<String, Object[]> groupMeta = new HashMap<>();
-
-        for (int off = 1; off <= batchDays; off++) {
+        // Strictly check PROGRES/ONOU 3-day rolling booking window (+1, +2, +3 Algeria time)
+        List<String[]> queue = new ArrayList<>();
+        for (int off = 1; off <= 3; off++) {
             Calendar d = (Calendar) todayCal.clone();
             d.add(Calendar.DAY_OF_MONTH, off);
             String iso = isoFmt.format(d.getTime());
+            if (!untilDate.isEmpty() && iso.compareTo(untilDate) > 0) continue;
             int jsDay = d.get(Calendar.DAY_OF_WEEK) - 1; // Sunday=0 .. Saturday=6
             JSONObject dayPlan = plan.optJSONObject(String.valueOf(jsDay));
             if (dayPlan == null) continue;
@@ -819,53 +861,54 @@ public class BackgroundSyncWorker extends Worker {
                 String dep = slot.optString("depotId", "");
                 if (dep.isEmpty()) dep = defaultDepot;
                 if (dep.isEmpty()) continue;
-
-                String gk = mId + "_" + dep;
-                if (!groups.containsKey(gk)) {
-                    groups.put(gk, new ArrayList<>());
-                    groupMeta.put(gk, new Object[]{mId, parseNumOrString(dep)});
-                }
-                groups.get(gk).add(iso);
+                String depName = (depotNames != null && !depotNames.optString(dep, "").isEmpty())
+                    ? depotNames.optString(dep, "")
+                    : tr(lang, "مطعم #" + dep, "Restaurant #" + dep, "Restaurant #" + dep);
+                queue.add(new String[]{iso, String.valueOf(mId), dep, depName});
             }
         }
 
-        if (groups.isEmpty()) {
-            prefs.edit().putString("mealVerifiedOkDate", todayISO).apply();
+        if (queue.isEmpty()) {
+            JSONArray knownArr = new JSONArray();
+            for (String dt : futureDays) knownArr.put(dt);
+            autoMeals.put("knownBookedDates", knownArr);
+            prefs.edit().putString("autoMealsJson", autoMeals.toString()).apply();
             return;
         }
 
         if (onouToken == null || onouToken.isEmpty()) {
             onouToken = loginOnou(onouBase, uuid, wilaya, residence, progresToken);
-            if (onouToken == null || onouToken.isEmpty()) return;
+            if (onouToken == null || onouToken.isEmpty()) {
+                pushAutoLogBg(prefs, todayISO, 0, "", "fail",
+                    tr(lang, "تعذّر تسجيل الدخول إلى خدمة الإطعام ONOU", "Échec de connexion au service ONOU", "Failed to sign in to ONOU service"));
+                return;
+            }
             prefs.edit().putString("onouToken", onouToken).apply();
         }
 
         int bookedCount = 0;
+        int failedCount = 0;
         Set<String> newlyBookedDates = new HashSet<>(futureDays);
-        for (Map.Entry<String, List<String>> entry : groups.entrySet()) {
-            Object[] meta = groupMeta.get(entry.getKey());
-            if (meta == null) continue;
-            List<String> dates = entry.getValue();
-            int limit = Math.min(3, dates.size());
+
+        for (int i = 0; i < queue.size(); i++) {
+            String[] qItem = queue.get(i);
+            String iso = qItem[0];
+            int mId = Integer.parseInt(qItem[1]);
+            String depId = qItem[2];
+            String depName = qItem[3];
 
             JSONArray details = new JSONArray();
-            for (int i = 0; i < limit; i++) {
-                JSONObject item = new JSONObject();
-                item.put("date_reserve", dates.get(i));
-                item.put("menu_type", meta[0]);
-                item.put("idDepot", meta[1]);
-                details.put(item.toString());
-            }
+            JSONObject item = new JSONObject();
+            item.put("date_reserve", iso);
+            item.put("menu_type", mId);
+            item.put("idDepot", parseNumOrString(depId));
+            details.put(item.toString());
 
             JSONObject body = buildOnouPayload(uuid, wilaya, residence, progresToken);
             body.put("details", details);
 
             pauseQuietly(350);
             HttpResp resp = httpRequest("POST", onouBase + "/reservemeal", body.toString(), "Bearer " + onouToken);
-            if (isPressureStatus(resp.status)) {
-                markServerPressure(prefs);
-                break;
-            }
             if (resp.status == 401 || resp.status == 403) {
                 onouToken = loginOnou(onouBase, uuid, wilaya, residence, progresToken);
                 if (onouToken != null && !onouToken.isEmpty()) {
@@ -874,25 +917,47 @@ public class BackgroundSyncWorker extends Worker {
                     resp = httpRequest("POST", onouBase + "/reservemeal", body.toString(), "Bearer " + onouToken);
                 }
             }
+
             if (resp.status >= 200 && resp.status < 300) {
-                bookedCount += limit;
-                for (int i = 0; i < limit; i++) newlyBookedDates.add(dates.get(i));
+                bookedCount += 1;
+                newlyBookedDates.add(iso);
+                pushAutoLogBg(prefs, iso, mId, depName, "ok", "");
+            } else {
+                String reason = extractOnouErrorMsg(resp, lang);
+                failedCount += 1;
+                pushAutoLogBg(prefs, iso, mId, depName, "fail", reason);
+                if (isPressureStatus(resp.status)) {
+                    markServerPressure(prefs);
+                    for (int k = i + 1; k < queue.size(); k++) {
+                        String[] rem = queue.get(k);
+                        failedCount += 1;
+                        pushAutoLogBg(prefs, rem[0], Integer.parseInt(rem[1]), rem[3], "fail", reason);
+                    }
+                    break;
+                }
             }
         }
 
-        if (bookedCount > 0) {
-            JSONArray knownArr = new JSONArray();
-            for (String dt : newlyBookedDates) knownArr.put(dt);
-            autoMeals.put("lastAutoDate", todayISO);
-            autoMeals.put("knownBookedDates", knownArr);
-            prefs.edit()
-                .putString("autoMealsJson", autoMeals.toString())
-                .putString("mealVerifiedOkDate", todayISO)
-                .apply();
-            String lang = getAppLang(prefs);
+        JSONArray knownArr = new JSONArray();
+        for (String dt : newlyBookedDates) knownArr.put(dt);
+        if (bookedCount > 0) autoMeals.put("lastAutoDate", todayISO);
+        autoMeals.put("knownBookedDates", knownArr);
+        prefs.edit().putString("autoMealsJson", autoMeals.toString()).apply();
+
+        if (bookedCount > 0 && failedCount == 0) {
             recordAndNotify(prefs,
                 tr(lang, "حجز الوجبات التلقائي", "Auto-réservation repas", "Auto meal booking"),
                 tr(lang, "تم حجز " + bookedCount + " وجبة بنجاح في الخلفية", bookedCount + " repas réservé(s) en arrière-plan", bookedCount + " meal(s) booked in the background"),
+                true);
+        } else if (bookedCount > 0 && failedCount > 0) {
+            recordAndNotify(prefs,
+                tr(lang, "حجز الوجبات التلقائي", "Auto-réservation repas", "Auto meal booking"),
+                tr(lang, "تم حجز " + bookedCount + " وجبة وتعذّر حجز " + failedCount + " (راجع السجل)", bookedCount + " réservé(s), " + failedCount + " échec(s) (voir journal)", bookedCount + " booked, " + failedCount + " failed (see log)"),
+                true);
+        } else if (failedCount > 0) {
+            recordAndNotify(prefs,
+                tr(lang, "تعذّر الحجز التلقائي", "Échec auto-réservation", "Auto-booking failed"),
+                tr(lang, "فشلت " + failedCount + " محاولة — راجع سبب الفشل في سجل الحجز التلقائي", failedCount + " tentative(s) échouée(s) — voir le journal", failedCount + " attempt(s) failed — check log details"),
                 true);
         }
     }
@@ -1004,7 +1069,7 @@ public class BackgroundSyncWorker extends Worker {
         if (nm == null) return;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "تنبيهات Progress Plus", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "تنبيهات Progress group 1", NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription("تنبيهات الحصص، الحافلات، الامتحانات، النقاط، والحجز التلقائي");
             ch.enableLights(true);
             ch.setLightColor(Color.parseColor("#10B981"));
@@ -1187,12 +1252,16 @@ public class BackgroundSyncPlugin extends Plugin {
         SharedPreferences prefs = ctx.getSharedPreferences(BackgroundSyncWorker.PREFS_NAME, Context.MODE_PRIVATE);
         JSObject ret = new JSObject();
         ret.put("pendingNotifsJson", prefs.getString("pendingNotifsJson", "[]"));
+        ret.put("pendingAutoLogsJson", prefs.getString("pendingAutoLogsJson", "[]"));
         ret.put("autoMealsJson", prefs.getString("autoMealsJson", "{}"));
         ret.put("onouToken", prefs.getString("onouToken", ""));
         ret.put("gradeFingerprintsJson", prefs.getString("gradeFingerprintsJson", "{}"));
         ret.put("appealFingerprintsJson", prefs.getString("appealFingerprintsJson", "{}"));
         ret.put("changeFingerprintsJson", prefs.getString("changeFingerprintsJson", "{}"));
-        prefs.edit().putString("pendingNotifsJson", "[]").apply();
+        prefs.edit()
+            .putString("pendingNotifsJson", "[]")
+            .putString("pendingAutoLogsJson", "[]")
+            .apply();
         call.resolve(ret);
     }
 

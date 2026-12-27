@@ -366,52 +366,51 @@
       }
     }
 
-    // Schedule anti-waste auto-meal reminders (08:00 - 10:00 Algeria time on upcoming renewal days, highlighting weekends)
+    // Schedule anti-waste auto-meal reminders (before daily auto-booking window for unbooked matching days in the 3-day rolling window)
     const antiWasteItems = [];
     if (App.state.autoMeals && App.state.autoMeals.enabled && App.state.session && App.state.session.uuid && typeof App.getAutoMealScheduleSlots === 'function') {
       const slots = App.getAutoMealScheduleSlots(App.state.session.uuid);
-      const batchDays = Math.min(3, Math.max(1, Number(App.state.autoMeals.batchDays || 3)));
-      const renewThreshold = Math.min(2, Math.max(0, Number(App.state.autoMeals.renewThreshold ?? 0)));
       const plan = App.state.autoMeals.plan || {};
-      const lastAutoDate = String(App.state.autoMeals.lastAutoDate || '');
-      const simBookedDates = new Set(
+      const untilDate = String(App.state.autoMeals.untilDate || '').trim();
+      const simBookedKeys = new Set(
         (App.state.reservations || [])
-          .map(r => String(r.date_reserve || r.date || '').slice(0, 10))
-          .filter(Boolean)
+          .map(r => `${String(r.date_reserve || r.date || '').slice(0, 10)}_${App.getReservationMealId(r)}`)
+          .filter(k => k.length > 12)
       );
 
       for (let off = 0; off <= 6; off++) {
         const d = App.addDays(dzToday, off);
         const dayISO = App.formatDateISO(d);
-        if (off === 0 && lastAutoDate === dayISO) continue;
-
-        let futureCovered = 0;
-        simBookedDates.forEach(dt => { if (dt > dayISO) futureCovered++; });
-        if (futureCovered > renewThreshold) continue;
+        if (untilDate && dayISO > untilDate) break;
 
         const targetDayNames = [];
-        const targetIsos = [];
+        const newKeys = [];
         let hasWeekend = false;
-        for (let k = 1; k <= batchDays; k++) {
+        for (let k = 1; k <= 3; k++) {
           const td = App.addDays(d, k);
           const tIso = App.formatDateISO(td);
-          if (simBookedDates.has(tIso)) continue;
+          if (untilDate && tIso > untilDate) continue;
           const dw = td.getDay();
           const dayPlan = plan[dw] || {};
-          const hasAnyMeal = App.MEALS.some(m => dayPlan[m.id] && dayPlan[m.id].enabled);
-          if (hasAnyMeal) {
-            targetIsos.push(tIso);
+          let dayNeedsBooking = false;
+          for (const m of App.MEALS) {
+            if (dayPlan[m.id] && dayPlan[m.id].enabled && !simBookedKeys.has(`${tIso}_${m.id}`)) {
+              dayNeedsBooking = true;
+              newKeys.push(`${tIso}_${m.id}`);
+            }
+          }
+          if (dayNeedsBooking) {
             targetDayNames.push(global.I18n ? global.I18n.dayName(dw) : App.DAYS_AR[dw]);
             if (dw === 5 || dw === 6) hasWeekend = true;
           }
         }
 
-        if (!targetIsos.length) continue;
+        if (!newKeys.length) continue;
 
         const triggerAtMs = algeriaWallTimeToUtcMs(d, slots.antiWasteMin);
         if (triggerAtMs > minFutureMs) {
           const daysListStr = targetDayNames.join(global.I18n && !global.I18n.isRtl() ? ', ' : '، ');
-          const batchText = batchDays === 1 ? T('يوم واحد') : (batchDays === 2 ? T('يومين متتاليين') : T('3 أيام متتالية'));
+          const countText = targetDayNames.length === 1 ? T('يوم واحد') : (targetDayNames.length === 2 ? T('يومين') : T('3 أيام'));
           antiWasteItems.push({
             id: 58000 + off,
             triggerAtMs,
@@ -419,16 +418,15 @@
             title: hasWeekend
               ? T('تنبيه قبل الحجز التلقائي (بعد 15 دقيقة) • الويكند')
               : T('تنبيه قبل الحجز التلقائي (بعد 15 دقيقة)'),
-            body: T('سيتم الحجز التلقائي لـ {batch} ({days}) الساعة {time}، تأكد من إلغاء الحجز التلقائي إذا لم تكن ستستفيد من الحجوزات 😁', {
-              batch: batchText,
+            body: T('سيتم فحص وحجز {batch} ({days}) الساعة {time}، تأكد من إيقاف الحجز التلقائي إذا لم تكن ستستفيد من الوجبات 😁', {
+              batch: countText,
               days: daysListStr,
               time: slots.autoBookTime
             })
           });
         }
 
-        // Advance simulation assuming auto-booking runs at slots.autoBookTime on day d
-        targetIsos.forEach(iso => simBookedDates.add(iso));
+        newKeys.forEach(k => simBookedKeys.add(k));
       }
     }
 

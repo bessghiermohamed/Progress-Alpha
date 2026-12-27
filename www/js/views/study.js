@@ -213,6 +213,8 @@
 
   function renderGrades() {
     const { $, escapeHtml, ICONS, ui, state } = App;
+    const segWrap = $('gradesSegWrap');
+    if (segWrap) segWrap.classList.toggle('hidden', Boolean(ui.studyStandalone));
     document.querySelectorAll('[data-grade-kind]').forEach(b => b.classList.toggle('active', b.dataset.gradeKind === ui.gradeKind));
     const list = ui.gradeKind === 'exams' ? (state.study.exams || []) : (state.study.cc || []);
     const box = $('gradesList');
@@ -330,24 +332,28 @@
       }
     }
 
-    const debts = state.study.debts || [];
-    $('debtsCard').innerHTML = `
-      <div class="section-head">
-        <h3>${escapeHtml(T('الديون الأكاديمية'))}</h3>
-        <span class="tag ${debts.length ? 'tag-danger' : 'tag-ok'}">${debts.length ? debts.length : escapeHtml(T('لا توجد ديون'))}</span>
-      </div>
-      ${debts.length ? `<div class="stack">${debts.map(d => {
-        const name = pick(d.mcLibelleAr, d.mcLibelleFr) || d.libelle || T('مقياس');
-        const note = d.moyenne ?? d.note ?? '—';
-        return `<div class="row-item">
-          <div>
-            <div class="bold sm">${escapeHtml(name)}</div>
-            <div class="xs muted">${escapeHtml(d.anneeAcademiqueCode || pick(d.periodeLibelleAr, d.periodeLibelleFr) || '')}</div>
-          </div>
-          <span class="grade-pill grade-fail">${escapeHtml(note)}</span>
-        </div>`;
-      }).join('')}</div>` : ''}
-    `;
+    const debtsCardEl = $('debtsCard');
+    if (debtsCardEl) {
+      debtsCardEl.classList.toggle('hidden', Boolean(App.ui.studyStandalone));
+      const debts = state.study.debts || [];
+      debtsCardEl.innerHTML = `
+        <div class="section-head">
+          <h3>${escapeHtml(T('الديون الأكاديمية'))}</h3>
+          <span class="tag ${debts.length ? 'tag-danger' : 'tag-ok'}">${debts.length ? debts.length : escapeHtml(T('لا توجد ديون'))}</span>
+        </div>
+        ${debts.length ? `<div class="stack">${debts.map(d => {
+          const name = pick(d.mcLibelleAr, d.mcLibelleFr) || d.libelle || T('مقياس');
+          const note = d.moyenne ?? d.note ?? '—';
+          return `<div class="row-item">
+            <div>
+              <div class="bold sm">${escapeHtml(name)}</div>
+              <div class="xs muted">${escapeHtml(d.anneeAcademiqueCode || pick(d.periodeLibelleAr, d.periodeLibelleFr) || '')}</div>
+            </div>
+            <span class="grade-pill grade-fail">${escapeHtml(note)}</span>
+          </div>`;
+        }).join('')}</div>` : ''}
+      `;
+    }
   }
 
   function getArchiveEntryForDia(dia) {
@@ -631,6 +637,10 @@
     const dayName = (d) => (global.I18n ? global.I18n.dayName(d) : DAYS_AR[d]);
     const dayShort = (d) => (global.I18n ? global.I18n.dayShort(d) : DAYS_SHORT[d]);
 
+    const modeBar = $('ttModeBar');
+    if (modeBar) modeBar.classList.toggle('hidden', Boolean(ui.studyStandalone));
+    const toolbar = $('ttToolbar');
+    if (toolbar) toolbar.classList.toggle('hidden', Boolean(ui.studyStandalone) && ui.ttMode !== 'classes');
     document.querySelectorAll('[data-tt-mode]').forEach(b => b.classList.toggle('active', b.dataset.ttMode === ui.ttMode));
     $('ttClassesWrap').classList.toggle('hidden', ui.ttMode !== 'classes');
     $('ttExamsWrap').classList.toggle('hidden', ui.ttMode !== 'exams');

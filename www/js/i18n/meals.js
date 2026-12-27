@@ -95,6 +95,102 @@
     'تم حجز {n} وجبة بنجاح': { fr: '{n} repas réservé(s) avec succès', en: '{n} meal(s) booked successfully' },
     'تم حجز {n} وجبة': { fr: '{n} repas réservé(s)', en: '{n} meal(s) booked' },
     'تعذّر حجز الوجبات': { fr: 'Impossible de réserver les repas', en: 'Could not book meals' },
+    'نافذة الفحص اليومي:': { fr: 'Créneau quotidien :', en: 'Daily check window:' },
+    '• تنبيه قبل 15 د': { fr: '• Rappel 15 min avant', en: '• 15m reminder' },
+    'في تطبيق Android المثبّت يعمل الفحص والحجز في الخلفية تلقائياً دون فتح التطبيق طالما الجلسة صالحة والإنترنت متوفر.': {
+      fr: 'Dans l’application Android installée, la vérification et la réservation fonctionnent automatiquement en arrière-plan tant que la session est valide et Internet disponible.',
+      en: 'In the installed Android app, checking and booking run automatically in the background without opening the app while the session is valid and online.'
+    },
+    'تنبيه تقني: في المتصفح يعمل الحجز التلقائي عند فتح التطبيق أو تحديثه فقط؛ العمل في الخلفية دون فتح التطبيق يتطلب تطبيق Android (APK) لأن الخادم الحالي لا يحفظ بيانات دخولك.': {
+      fr: 'Note technique : sur navigateur, l’auto-réservation s’exécute à l’ouverture ou actualisation seulement ; l’arrière-plan continu nécessite l’APK Android car le serveur ne stocke pas vos identifiants.',
+      en: 'Technical note: in the browser, auto-booking runs only when the app is opened or refreshed; background execution requires the Android APK because the server does not store your credentials.'
+    },
+    'مفتوح': { fr: 'Illimité', en: 'Indefinite' },
+    'أسبوع': { fr: '1 sem.', en: '1 week' },
+    'أسبوعين': { fr: '2 sem.', en: '2 weeks' },
+    'شهر': { fr: '1 mois', en: '1 month' },
+    'تاريخ': { fr: 'Date', en: 'Date' },
+    'تاريخ محدد': { fr: 'Date précise', en: 'Custom date' },
+    'مستمر حتى الإيقاف': { fr: 'Actif jusqu’à arrêt', en: 'Until paused' },
+    'حتى': { fr: 'Jusqu’au', en: 'Through' },
+    'حتى {d}': { fr: 'Jusqu’au {d}', en: 'Through {d}' },
+    'متوقف · حدّد أيامك ثم فعّله': { fr: 'Désactivé · choisissez vos jours puis activez', en: 'Paused · pick your days then enable' },
+    'الفحص': { fr: 'Vérif.', en: 'Check' },
+    'تنبيه': { fr: 'Rappel', en: 'Alert' },
+    'يحجز الأيام المطابقة تلقائياً': { fr: 'Réserve automatiquement les jours choisis', en: 'Books matching days automatically' },
+    'غير محدد': { fr: 'Ignoré', en: 'Skipped' },
+    'خارج المدة': { fr: 'Hors période', en: 'Past end date' },
+    'سيُحجز': { fr: 'À réserver', en: 'Queued' },
+    'محجوز مسبقاً': { fr: 'Déjà réservé', en: 'Already booked' },
+    'وجبة واحدة ستُحجز': { fr: '1 repas à réserver', en: '1 meal queued' },
+    'وجبتان ستُحجزان': { fr: '2 repas à réserver', en: '2 meals queued' },
+    '{n} وجبات ستُحجز': { fr: '{n} repas à réserver', en: '{n} meals queued' },
+    'لا توجد وجبات ناقصة': { fr: 'Aucun repas manquant', en: 'Nothing missing' },
+    '{d} أيام · {m} وجبات': { fr: '{d} j · {m} repas', en: '{d} days · {m} meals' },
+    'لا توجد أيام محددة': { fr: 'Aucun jour choisi', en: 'No days selected' },
+    'وجبات يوم {day}': { fr: 'Repas du {day}', en: '{day} meals' },
+    'جاري الفحص والحجز...': { fr: 'Vérification et réservation...', en: 'Checking & booking...' },
+    'في المتصفح يعمل الحجز التلقائي عند فتح التطبيق أو تحديثه فقط؛ العمل في الخلفية دون فتح التطبيق يتطلب تطبيق Android (APK) لأن الخادم الحالي لا يحفظ بيانات دخولك.': {
+      fr: 'Sur navigateur, l’auto-réservation s’exécute à l’ouverture ou actualisation seulement ; l’arrière-plan continu nécessite l’APK Android car le serveur ne stocke pas vos identifiants.',
+      en: 'In the browser, auto-booking runs only when the app is opened or refreshed; background execution requires the Android APK because the server does not store your credentials.'
+    },
+    'الفترة الحالية: مستمر تلقائياً حتى تقوم بإيقافه.': {
+      fr: 'Durée actuelle : actif en continu jusqu’à désactivation manuelle.',
+      en: 'Current duration: runs continuously until you pause it.'
+    },
+    'الفترة الحالية: يستمر الحجز التلقائي حتى تاريخ {d} ضمناً.': {
+      fr: 'Durée actuelle : actif jusqu’au {d} inclus.',
+      en: 'Current duration: active through {d} inclusive.'
+    },
+    'ملخص خطتك:': { fr: 'Votre programme :', en: 'Your plan:' },
+    'لم تختر أي يوم أو وجبة بعد — اختر الأيام والوجبات أعلاه أولاً.': {
+      fr: 'Aucun jour ou repas sélectionné — choisissez vos préférences ci-dessus.',
+      en: 'No days or meals picked yet — select your days and meals above.'
+    },
+    'لا توجد عمليات في السجل حتى الآن': { fr: 'Aucune opération dans le journal pour le moment', en: 'No entries in log yet' },
+    'فحص الحجز التلقائي': { fr: 'Vérification auto', en: 'Auto-booking check' },
+    'في الخلفية': { fr: 'En arrière-plan', en: 'Background' },
+    'من التطبيق': { fr: 'Depuis l’app', en: 'In-app' },
+    'تم الحجز': { fr: 'Réservé', en: 'Booked' },
+    'انتهت فترة الحجز التلقائي المحددة ({d})': { fr: 'Période d’auto-réservation expirée ({d})', en: 'Auto-booking duration expired ({d})' },
+    'انتهت فترة الحجز التلقائي المحددة': { fr: 'Période d’auto-réservation expirée', en: 'Auto-booking duration expired' },
+    'تم حجز {n} وجبة (وضع المعاينة)': { fr: '{n} repas réservé(s) (mode démo)', en: '{n} meal(s) booked (demo mode)' },
+    'لا توجد وجبات ناقصة مطابقة لخطتك في الأيام الـ 3 القادمة': {
+      fr: 'Aucun repas manquant correspondant à votre programme sur les 3 prochains jours',
+      en: 'No missing meals matching your plan across the next 3 days'
+    },
+    'تعذّر التحقق من الحجوزات الحالية في خادم ONOU': {
+      fr: 'Impossible de vérifier les réservations actuelles sur ONOU',
+      en: 'Could not verify existing bookings on ONOU'
+    },
+    'رفض خادم ONOU هذا الحجز': { fr: 'Le serveur ONOU a refusé cette réservation', en: 'ONOU server rejected this booking' },
+    'تأجيل مؤقت بسبب ضغط خادم ONOU': { fr: 'Reporté temporairement (serveur ONOU saturé)', en: 'Temporarily deferred due to ONOU load' },
+    'تم حجز {ok} وجبة وتعذّر حجز {fail} (راجع السجل)': {
+      fr: '{ok} repas réservé(s), {fail} échec(s) (voir le journal)',
+      en: '{ok} meal(s) booked, {fail} failed (see log)'
+    },
+    'تم حجز {ok} وجبة وفشل {fail} — راجع السجل': {
+      fr: '{ok} réservé(s), {fail} échoué(s) — voir le journal',
+      en: '{ok} booked, {fail} failed — check log'
+    },
+    'تعذّر الحجز التلقائي': { fr: 'Échec de l’auto-réservation', en: 'Auto-booking failed' },
+    'فشلت {n} محاولة — راجع سبب الفشل في سجل الحجز التلقائي': {
+      fr: '{n} tentative(s) échouée(s) — voir la raison dans le journal',
+      en: '{n} attempt(s) failed — inspect the reason in the log'
+    },
+    'تعذّر الحجز ({n} فشل) — راجع السجل للتفاصيل': {
+      fr: 'Échec ({n} refus) — voir le journal',
+      en: 'Booking failed ({n} errors) — see log'
+    },
+    'تم التفعيل • موعد الفحص اليومي {book} (تنبيه قبله بـ 15 د الساعة {warn})': {
+      fr: 'Activé • Vérification à {book} (rappel 15 min avant à {warn})',
+      en: 'Enabled • Daily check at {book} (15m reminder at {warn})'
+    },
+    'يومين': { fr: '2 jours', en: '2 days' },
+    'سيتم فحص وحجز {batch} ({days}) الساعة {time}، تأكد من إيقاف الحجز التلقائي إذا لم تكن ستستفيد من الوجبات 😁': {
+      fr: 'Vérification et réservation auto prévues pour {batch} ({days}) à {time}. Désactivez-la si vous ne prenez pas vos repas 😁',
+      en: 'Auto-booking will check and reserve {batch} ({days}) at {time}. Pause it if you won’t use these meals 😁'
+    },
 
     // Transport view
     'جاري جلب خطوط ولاية {w}...': { fr: 'Chargement des lignes ({w})...', en: 'Loading bus lines for {w}...' },

@@ -31,12 +31,22 @@
     });
   }
 
+  function getStudyTopbarTitle() {
+    const { studyTab, ttMode, gradeKind } = App.ui;
+    if (studyTab === 'timetable') return ttMode === 'exams' ? 'الجدول الزمني للامتحانات' : 'الجدول الزمني';
+    if (studyTab === 'grades') return gradeKind === 'cc' ? 'التقييم المستمر' : 'علامات الامتحانات';
+    if (studyTab === 'bilan') return 'كشف النقاط';
+    if (studyTab === 'status') return 'الوضعية الإدارية الكاملة';
+    return App.TAB_TITLES.study || 'الدراسة';
+  }
+
   function applyLanguageUi() {
     if (global.I18n) global.I18n.applyDom();
     syncLangChips();
     const titleEl = App.$('topbarTitle');
     if (titleEl && App.TAB_TITLES[App.ui.activeTab]) {
-      titleEl.textContent = T(App.TAB_TITLES[App.ui.activeTab]);
+      const rawTitle = App.ui.activeTab === 'study' ? getStudyTopbarTitle() : App.TAB_TITLES[App.ui.activeTab];
+      titleEl.textContent = T(rawTitle);
     }
     if (App.state && App.state.session && App.state.session.token) {
       renderActiveView();
@@ -54,9 +64,14 @@
   }
 
   function switchTab(tab) {
+    if (tab === 'auto-meals') {
+      App.ui.mealMode = 'auto';
+      tab = 'meals';
+    }
     if (!App.TAB_TITLES[tab]) return;
     App.ui.activeTab = tab;
-    App.$('topbarTitle').textContent = T(App.TAB_TITLES[tab]);
+    const rawTitle = tab === 'study' ? getStudyTopbarTitle() : App.TAB_TITLES[tab];
+    App.$('topbarTitle').textContent = T(rawTitle);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
     const tb = App.$('topbarTitle') && App.$('topbarTitle').closest('.topbar');
@@ -75,6 +90,9 @@
 
   function switchStudyTab(sub) {
     App.ui.studyTab = sub;
+    if (App.ui.activeTab === 'study' && App.$('topbarTitle')) {
+      App.$('topbarTitle').textContent = T(getStudyTopbarTitle());
+    }
     document.querySelectorAll('[data-study-tab]').forEach(b => b.classList.toggle('active', b.dataset.studyTab === sub));
     ['grades', 'bilan', 'timetable', 'status'].forEach(k => {
       App.$(`study-${k}`).classList.toggle('hidden', k !== sub);
@@ -110,11 +128,19 @@
         .map(r => String(r.date_reserve || r.date || '').slice(0, 10))
         .filter(dt => dt && dt >= todayISO)
     )).sort();
+    const depotNames = {};
+    (state.depots || []).forEach(d => {
+      const id = App.getDepotIdVal(d);
+      if (id) depotNames[id] = App.formatDepotLabel(d, id);
+    });
     const autoMealsPayload = {
-      batchDays: Math.min(3, Math.max(1, Number((state.autoMeals && state.autoMeals.batchDays) || 3))),
-      renewThreshold: Math.min(2, Math.max(0, Number((state.autoMeals && state.autoMeals.renewThreshold) ?? 0))),
+      durationDays: Number((state.autoMeals && state.autoMeals.durationDays) ?? 0),
+      untilDate: String((state.autoMeals && state.autoMeals.untilDate) || ''),
+      batchDays: 3,
+      renewThreshold: 0,
       lastAutoDate: (state.autoMeals && state.autoMeals.lastAutoDate) || '',
       defaultDepotId: App.getDefaultDepotId(),
+      depotNames,
       knownBookedDates,
       plan: (state.autoMeals && state.autoMeals.plan) || {}
     };
@@ -156,10 +182,26 @@
           changed = true;
         }
       }
+      if (res.pendingAutoLogsJson) {
+        const bgLogs = JSON.parse(res.pendingAutoLogsJson);
+        if (Array.isArray(bgLogs) && bgLogs.length) {
+          if (!Array.isArray(App.state.autoMeals.logs)) App.state.autoMeals.logs = [];
+          const seen = new Set(App.state.autoMeals.logs.map(l => l && l.id));
+          const fresh = bgLogs.filter(l => l && l.id && !seen.has(l.id));
+          if (fresh.length) {
+            App.state.autoMeals.logs = [...fresh.reverse(), ...App.state.autoMeals.logs].slice(0, 40);
+            changed = true;
+          }
+        }
+      }
       if (res.autoMealsJson) {
         const bgAuto = JSON.parse(res.autoMealsJson);
         if (bgAuto && bgAuto.lastAutoDate && bgAuto.lastAutoDate > String(App.state.autoMeals.lastAutoDate || '')) {
           App.state.autoMeals.lastAutoDate = bgAuto.lastAutoDate;
+          changed = true;
+        }
+        if (bgAuto && bgAuto.expired === true && App.state.autoMeals.enabled) {
+          App.state.autoMeals.enabled = false;
           changed = true;
         }
       }
@@ -298,8 +340,11 @@
     ui.wilayaBusAutoTried = false;
     ui.archiveDiaId = '';
     ui.archiveLoading = false;
+    ui.mealMode = 'manual';
     ui.manualCustomDepots = false;
     ui.autoCustomDepots = false;
+    ui.autoLogFilter = 'all';
+    ui.autoBookingBusy = false;
     state.personalAbsences = {};
     ui.cardFlipped = false;
     ui.appealTarget = null;
@@ -338,6 +383,7 @@
     if (navEl) {
       const target = navEl.dataset.nav;
       const sub = navEl.dataset.studySub;
+      if (target === 'study' && sub) ui.studyStandalone = true;
       switchTab(target);
       if (target === 'study' && sub) switchStudyTab(sub);
       return;
@@ -355,8 +401,19 @@
     const ttdBtn = e.target.closest('[data-tt-day]');
     if (ttdBtn) { ui.ttDay = Number(ttdBtn.dataset.ttDay); App.renderTimetable(); return; }
 
-    const mmBtn = e.target.closest('[data-meal-mode]');
-    if (mmBtn) { ui.mealMode = mmBtn.dataset.mealMode; App.renderMeals(); return; }
+    const mealModeBtn = e.target.closest('[data-meal-mode]');
+    if (mealModeBtn) {
+      ui.mealMode = mealModeBtn.dataset.mealMode === 'auto' ? 'auto' : 'manual';
+      App.renderMeals();
+      return;
+    }
+
+    const logFilterBtn = e.target.closest('[data-auto-log-filter]');
+    if (logFilterBtn) {
+      ui.autoLogFilter = logFilterBtn.dataset.autoLogFilter || 'all';
+      App.renderAutoMeals();
+      return;
+    }
 
     const mOffBtn = e.target.closest('[data-manual-off]');
     if (mOffBtn) {
@@ -375,7 +432,7 @@
     }
 
     const aDayBtn = e.target.closest('[data-auto-day]');
-    if (aDayBtn) { ui.autoEditDay = Number(aDayBtn.dataset.autoDay); App.renderMeals(); return; }
+    if (aDayBtn) { ui.autoEditDay = Number(aDayBtn.dataset.autoDay); App.renderAutoMeals(); return; }
 
     const bfBtn = e.target.closest('[data-bus-filter]');
     if (bfBtn) { ui.busFilter = bfBtn.dataset.busFilter; App.renderTransport(); return; }
@@ -746,7 +803,7 @@
       App.saveState();
       syncNativeBackgroundConfig();
       App.scheduleLocalReminders();
-      App.renderMeals();
+      App.renderAutoMeals();
       return;
     }
 
@@ -762,25 +819,32 @@
         App.saveState();
         syncNativeBackgroundConfig();
       }
-      App.renderMeals();
+      App.renderAutoMeals();
       return;
     }
 
-    if (action === 'set-auto-batch') {
-      state.autoMeals.batchDays = Math.min(3, Math.max(1, Number(actEl.dataset.val) || 3));
+    if (action === 'set-auto-duration') {
+      const val = Number(actEl.dataset.val);
+      state.autoMeals.durationDays = Number.isFinite(val) ? val : 0;
+      const today = getAlgeriaToday();
+      if (state.autoMeals.durationDays > 0) {
+        state.autoMeals.untilDate = formatDateISO(addDays(today, state.autoMeals.durationDays));
+      } else if (state.autoMeals.durationDays === 0) {
+        state.autoMeals.untilDate = '';
+      } else if (!state.autoMeals.untilDate || state.autoMeals.untilDate < formatDateISO(today)) {
+        state.autoMeals.untilDate = formatDateISO(addDays(today, 7));
+      }
       App.saveState();
       syncNativeBackgroundConfig();
       App.scheduleLocalReminders();
-      App.renderMeals();
+      App.renderAutoMeals();
       return;
     }
 
-    if (action === 'set-auto-thresh') {
-      state.autoMeals.renewThreshold = Math.min(2, Math.max(0, Number(actEl.dataset.val) || 0));
+    if (action === 'clear-auto-logs') {
+      state.autoMeals.logs = [];
       App.saveState();
-      syncNativeBackgroundConfig();
-      App.scheduleLocalReminders();
-      App.renderMeals();
+      App.renderAutoMeals();
       return;
     }
 
@@ -860,16 +924,22 @@
       App.saveState();
       syncNativeBackgroundConfig();
       App.scheduleLocalReminders();
-      App.renderMeals();
+      App.renderAutoMeals();
       showToast(T('تم نسخ البرنامج'), 'ok');
       return;
     }
 
     if (action === 'run-auto-now') {
       const btn = $('btnRunAutoNow');
-      btn.disabled = true;
-      await App.runAutoBooking(false);
-      btn.disabled = false;
+      const lbl = $('btnRunAutoNowLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = T('جاري الفحص والحجز...');
+      try {
+        await App.runAutoBooking(false);
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = T('فحص وحجز الأيام المتاحة الآن');
+      }
       return;
     }
 
@@ -1079,15 +1149,30 @@
     }
     if (t.id === 'autoMealToggle') {
       state.autoMeals.enabled = t.checked;
+      if (t.checked && state.autoMeals.untilDate && state.autoMeals.untilDate < App.formatDateISO(App.getAlgeriaToday())) {
+        state.autoMeals.durationDays = 0;
+        state.autoMeals.untilDate = '';
+      }
       App.saveState();
       syncNativeBackgroundConfig();
       App.scheduleLocalReminders();
-      App.renderMeals();
+      App.renderAutoMeals();
       if (t.checked && state.session && state.session.uuid && typeof App.getAutoMealScheduleSlots === 'function') {
         const slots = App.getAutoMealScheduleSlots(state.session.uuid);
-        showToast(T('تم التفعيل • موعد حجزك {book} (تنبيه قبله بـ 15 د الساعة {warn})', { book: slots.autoBookTime, warn: slots.antiWasteTime }), 'ok');
-        App.runAutoBooking(true);
+        showToast(T('تم التفعيل • موعد الفحص اليومي {book} (تنبيه قبله بـ 15 د الساعة {warn})', { book: slots.autoBookTime, warn: slots.antiWasteTime }), 'ok');
+        App.runAutoBooking(false);
       }
+      return;
+    }
+    if (t.id === 'autoUntilDate') {
+      const val = String(t.value || '').trim();
+      const todayISO = App.formatDateISO(App.getAlgeriaToday());
+      state.autoMeals.durationDays = -1;
+      state.autoMeals.untilDate = (val && val >= todayISO) ? val : todayISO;
+      App.saveState();
+      syncNativeBackgroundConfig();
+      App.scheduleLocalReminders();
+      App.renderAutoMeals();
       return;
     }
     if (t.dataset.autoDepot) {

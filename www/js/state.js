@@ -118,9 +118,12 @@
       },
       autoMeals: {
         enabled: false,
+        durationDays: 0,
+        untilDate: '',
         batchDays: 3,
         renewThreshold: 0,
         lastAutoDate: '',
+        logs: [],
         plan: defaultWeeklyPlan()
       }
     };
@@ -135,6 +138,7 @@
   const ui = {
     activeTab: 'home',
     studyTab: 'grades',
+    studyStandalone: true,
     gradeKind: 'exams',
     ttMode: 'classes',
     ttDay: getAlgeriaToday().getDay(),
@@ -142,6 +146,8 @@
     manualDays: [1],
     manualCustomDepots: false,
     autoCustomDepots: false,
+    autoLogFilter: 'all',
+    autoBookingBusy: false,
     depotsLoading: false,
     depotsError: '',
     scheduledNotifCount: 0,
@@ -651,10 +657,10 @@
           { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', note: 16.0, rattachementMcCoefficient: 2 }
         ],
         coefficients: [
-          { mcId: 101, mcLibelleAr: 'هندسة البرمجيات', mcLibelleFr: 'Génie Logiciel', coefficient: 3 },
-          { mcId: 102, mcLibelleAr: 'أنظمة التشغيل', mcLibelleFr: "Systèmes d'exploitation", coefficient: 3 },
-          { mcId: 103, mcLibelleAr: 'الشبكات', mcLibelleFr: 'Réseaux', coefficient: 2 },
-          { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', coefficient: 2 }
+          { mcId: 101, mcLibelleAr: 'هندسة البرمجيات', mcLibelleFr: 'Génie Logiciel', coefficient: 3, coefficientExamen: 0.6, coefficientControleContinu: 0.4 },
+          { mcId: 102, mcLibelleAr: 'أنظمة التشغيل', mcLibelleFr: "Systèmes d'exploitation", coefficient: 3, coefficientExamen: 0.6, coefficientControleContinu: 0.4 },
+          { mcId: 103, mcLibelleAr: 'الشبكات', mcLibelleFr: 'Réseaux', coefficient: 2, coefficientExamen: 0.6, coefficientControleContinu: 0.4 },
+          { mcId: 104, mcLibelleAr: 'قواعد البيانات', mcLibelleFr: 'Bases de données', coefficient: 2, coefficientExamen: 0.6, coefficientControleContinu: 0.4 }
         ],
         bilans: [
           { periodeLibelleAr: 'السداسي الأول', periodeLibelleFr: 'Semestre 1', moyenne: 14.0 }
@@ -677,7 +683,7 @@
         absences: [],
         exclusions: [],
         conges: [],
-        quitus: null
+        quitus: { sit_dep: 1, sit_bf: 1, sit_bc: 1, sit_ru: 1, sit_brs: 1 }
       },
       depots: [
         { id: 101, nameAR: 'المطعم المركزي النموذجي', nameFR: 'Restaurant Central Modèle' },

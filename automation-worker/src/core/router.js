@@ -26,7 +26,7 @@ export const MAX_PUSHES_PER_RUN = 4;
 export const PURGE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 export const QUIET_START_HOUR = 7;
 const RETRY_ON_ERROR_MS = 30 * 60 * 1000;
-const HEALTH_CACHE_MS = 60 * 1000;
+const HEALTH_CACHE_MS = 60 * 60 * 1000; // probe refreshed hourly by the scheduler / on demand with ?force=1
 const CONFIG_CACHE_MS = 24 * 60 * 60 * 1000;
 
 const CORS = {
@@ -395,6 +395,9 @@ export async function runTick(env, ctx, { tickStart = Date.now(), hop = 0, fetch
     await store.kvSet('last_purge', String(now), now + 2 * CONFIG_CACHE_MS);
   }
 
+  // Hourly upstream reachability probe (also feeds /v1/status → app falls back to device when blocked)
+  const health = await store.kvGet('health');
+  if (!health || Number(health.expires_at) <= now) await getHealth(env, store, { force: true, fetchImpl });
   const onouBase = await getOnouBase(store, fetchImpl);
   const rows = await store.listDue(now, tickStart, TICK_BATCH);
   let budget = 0;
@@ -453,6 +456,7 @@ export async function handleRequest(request, env, ctx) {
     if (!env.DB) return json({ error: 'Service is not configured (missing D1 binding)' }, 503);
     const store = createStore(env.DB);
     if (path === '/v1/health' && request.method === 'GET') {
+      if (rateLimited(`health:${request.headers.get('cf-connecting-ip') || 'unknown'}`, 30, 60 * 1000)) return json({ error: 'Too many requests' }, 429);
       const force = url.searchParams.get('force') === '1' && Boolean(env.HEALTH_SECRET) && timingSafeEqual(env.HEALTH_SECRET, url.searchParams.get('key') || '');
       const health = await getHealth(env, store, { force });
       return json({ ...health, accounts: await store.countAccounts() }, health.ok ? 200 : 503);

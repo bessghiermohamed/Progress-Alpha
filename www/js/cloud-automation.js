@@ -445,10 +445,6 @@
       line = T('مُسجّل في السحابة — سيحجز ويراقب العلامات حتى لو أُغلق هاتفك.');
     }
     const expired = Boolean(ca.enrolled && status && status.authExpired);
-    const hasNativePush = Boolean(getFcmPlugin());
-    const pushNote = active && !hasNativePush && isNativeCapacitor()
-      ? ''
-      : '';
     box.innerHTML = `
       <div class="auto-hero-top">
         <div class="auto-hero-lead">
@@ -477,7 +473,6 @@
         <span class="tag ${badgeCls}">${esc(badgeTxt)}</span>
       </div>
       <div class="xs muted" style="margin-top:8px">${esc(T('يُحفظ رمز الجلسة فقط (وليس كلمة المرور) مشفّراً على الخادم، ويُحذف عند انتهائه أو تسجيل الخروج.'))}</div>
-      ${pushNote}
     `;
   }
 

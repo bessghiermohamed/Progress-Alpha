@@ -74,7 +74,6 @@ export function validateEnrollBody(body) {
   const uuid = cleanStr(body.uuid, 64);
   if (!token || token.length < 16) throw new ValidationError('Missing session token');
   if (!UUID_RE.test(uuid)) throw new ValidationError('Invalid student id');
-  if (body.uuidRaw != null && String(body.uuidRaw).trim() !== uuid) uuidSanity(body.uuidRaw, uuid);
 
   const fcmTokens = [];
   if (body.fcmToken !== undefined && body.fcmToken !== null && body.fcmToken !== '') {
@@ -129,10 +128,6 @@ export function validateEnrollBody(body) {
     watchEnabled,
     appVersion
   };
-}
-
-function uuidSanity(raw, cleaned) {
-  if (/[^\w\-]/.test(String(raw))) throw new ValidationError('Invalid student id');
 }
 
 export function normalizeRoute(raw) {

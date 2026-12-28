@@ -122,7 +122,7 @@ export async function sendFcm(store, serviceAccountJson, deviceToken, message, {
   if (res.status === 404 || errName === 'NOT_FOUND' || /UNREGISTERED|SENDER_ID_MISMATCH/.test(errMsg)) {
     return { ok: false, gone: true, error: errMsg || errName || `HTTP ${res.status}` };
   }
-  if (res.status === 401) invalidateAccessToken();
+  if (res.status === 401) { invalidateAccessToken(); await store.kvSet('fcm_oauth_token', '', 0); }
   return { ok: false, error: errMsg || (data.error && data.error.message) || `HTTP ${res.status}` };
 }
 

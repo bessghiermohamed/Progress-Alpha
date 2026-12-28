@@ -50,22 +50,6 @@ if (fs.existsSync(rootGradlePath)) {
   }
 }
 
-// 1b. FCM default notification look (icon drawn by setup-android-icons.mjs, channel created at app start)
-const manifestPath = path.join(androidAppDir, 'src/main/AndroidManifest.xml');
-if (fs.existsSync(manifestPath)) {
-  let manifest = fs.readFileSync(manifestPath, 'utf8');
-  const metaTags = [
-    '<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="progress_alerts_v2" />',
-    '<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_webetu" />'
-  ];
-  const missing = metaTags.filter((tag) => !manifest.includes(tag.split('"')[1]));
-  if (missing.length) {
-    manifest = manifest.replace(/<application\b[^>]*>/, (m) => `${m}\n        ${missing.join('\n        ')}`);
-    fs.writeFileSync(manifestPath, manifest, 'utf8');
-    console.log('setup-android-firebase: added FCM default notification channel/icon meta-data');
-  }
-}
-
 // 2. Module (app-level) android/app/build.gradle
 const appGradlePath = path.join(androidAppDir, 'build.gradle');
 if (fs.existsSync(appGradlePath)) {

@@ -1,4 +1,0 @@
-{
-  "_comment": "Cloud automation service URL (Cloudflare Worker from automation-worker/). Empty = feature hidden and the on-device worker keeps handling everything.",
-  "baseUrl": ""
-}

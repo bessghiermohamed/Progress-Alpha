@@ -73,11 +73,38 @@ public class BackgroundSyncWorker extends Worker {
     public static final String PREFS_NAME = "progress_plus_bg_sync";
     public static final String WORK_NAME = "progress_plus_bg_sync_work";
     public static final String WORK_SPEC_VERSION = "60m_gentle_v4";
-    private static final String CHANNEL_ID = "progress_alerts_v2";
+    public static final String CHANNEL_ID = "progress_alerts_v2";
+    public static final String CHANNEL_MEALS = "progress_meals_v1";
+    public static final String CHANNEL_GRADES = "progress_grades_v1";
+    public static final String CHANNEL_SESSION = "progress_session_v1";
     private static final String WEBETU_INFOS = "https://api-webetu.mesrs.dz/api/infos";
     private static final String DEFAULT_ONOU_BASE = "https://gs-api.onou.dz/api";
     private static final String HMAC_SECRET = "pUzHUW2WX54uCzhO8JC2eQ6g1Ol21upw";
     private static final int AUTH_EXPIRED_NOTIF_ID = 60999;
+    private static final int MEAL_CONN_FAIL_NOTIF_ID = 60998;
+    private static final int MEAL_SUMMARY_NOTIF_ID = 60997;
+
+    public static void ensureChannels(Context ctx) {
+        if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        String[][] specs = new String[][]{
+            {CHANNEL_ID, "تنبيهات Progress group 1", "تنبيهات الحصص، الحافلات، والتنبيهات العامة"},
+            {CHANNEL_MEALS, "حجز الوجبات التلقائي", "إشعارات نجاح وفشل حجز وجبات ONOU في الخلفية"},
+            {CHANNEL_GRADES, "العلامات والنتائج", "إشعارات ظهور العلامات الجديدة وقبول الطعون"},
+            {CHANNEL_SESSION, "حالة جلسة PROGRES", "تنبيهات انتهاء جلسة PROGRES وطلب إعادة تسجيل الدخول"}
+        };
+        int green = Color.parseColor("#10B981");
+        for (String[] s : specs) {
+            NotificationChannel ch = new NotificationChannel(s[0], s[1], NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(s[2]);
+            ch.enableLights(true);
+            ch.setLightColor(green);
+            ch.enableVibration(true);
+            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+    }
 
     // Gentle rate-limiting & server-protection intervals
     private static final long BACKOFF_ON_PRESSURE_MS = 2L * 60L * 60L * 1000L;  // 2h pause if 429/5xx
@@ -167,7 +194,7 @@ public class BackgroundSyncWorker extends Worker {
                 "افتح تطبيق Progress Alpha وسجّل الدخول مجددًا لاستئناف الحجز التلقائي ومراقبة العلامات.",
                 "Ouvrez Progress Alpha et reconnectez-vous pour reprendre l'auto-réservation et le suivi des notes.",
                 "Open Progress Alpha and sign in again to resume auto-booking and grade alerts.");
-            recordAndNotify(prefs, title, body, true, AUTH_EXPIRED_NOTIF_ID);
+            recordAndNotify(prefs, title, body, true, AUTH_EXPIRED_NOTIF_ID, CHANNEL_SESSION);
         }
     }
 
@@ -616,7 +643,7 @@ public class BackgroundSyncWorker extends Worker {
                 String body = "cc".equals(prefix)
                     ? tr(lang, "تمت مراجعة نقطة المراقبة: " + label, "Note de CC révisée : " + label, "Revised CC grade: " + label)
                     : tr(lang, "تمت مراجعة نقطة " + label, "Note révisée : " + label, "Revised grade: " + label);
-                recordAndNotify(prefs, tr(lang, "تم قبول الطعن", "Recours accepté", "Appeal accepted"), body, true);
+                recordAndNotify(prefs, tr(lang, "تم قبول الطعن", "Recours accepté", "Appeal accepted"), body, true, 0, CHANNEL_GRADES);
             }
         }
     }
@@ -626,17 +653,17 @@ public class BackgroundSyncWorker extends Worker {
         String lang = getAppLang(prefs);
         if (changes.size() <= 2) {
             for (String[] ch : changes) {
-                recordAndNotify(prefs, ch[0], ch[1], true);
+                recordAndNotify(prefs, ch[0], ch[1], true, 0, CHANNEL_GRADES);
             }
         } else {
             for (String[] ch : changes) {
-                recordAndNotify(prefs, ch[0], ch[1], false);
+                recordAndNotify(prefs, ch[0], ch[1], false, 0, CHANNEL_GRADES);
             }
             int n = changes.size();
             postOsNotification(groupTitle, tr(lang,
                 "تم رصد " + n + " تحديثات جديدة — افتح التطبيق للتفاصيل",
                 n + " nouvelles mises à jour détectées — ouvrez l'application",
-                n + " new updates detected — open the app for details"));
+                n + " new updates detected — open the app for details"), 0, CHANNEL_GRADES);
         }
     }
 
@@ -820,7 +847,7 @@ public class BackgroundSyncWorker extends Worker {
                 .apply();
             String expReason = tr(lang, "انتهت فترة الحجز التلقائي المحددة (" + untilDate + ")", "Période d'auto-réservation expirée (" + untilDate + ")", "Auto-booking duration expired (" + untilDate + ")");
             pushAutoLogBg(prefs, todayISO, 0, "", "fail", expReason);
-            recordAndNotify(prefs, tr(lang, "حجز الوجبات التلقائي", "Auto-réservation repas", "Auto meal booking"), expReason, true);
+            recordAndNotify(prefs, tr(lang, "حجز الوجبات التلقائي", "Auto-réservation repas", "Auto meal booking"), expReason, true, MEAL_SUMMARY_NOTIF_ID, CHANNEL_MEALS);
             return;
         }
 
@@ -856,8 +883,11 @@ public class BackgroundSyncWorker extends Worker {
         // Always inspect live ONOU reservations first before booking
         JSONArray existingRes = fetchOnouReservations(prefs, onouBase, uuid, wilaya, residence, progresToken, onouToken);
         if (existingRes == null) {
-            pushAutoLogBg(prefs, todayISO, 0, "", "fail",
-                tr(lang, "تعذّر فحص الحجوزات الحالية من خادم ONOU", "Impossible de vérifier les réservations sur ONOU", "Could not verify current reservations from ONOU"));
+            String errMsg = tr(lang, "تعذّر فحص الحجوزات الحالية من خادم ONOU", "Impossible de vérifier les réservations sur ONOU", "Could not verify current reservations from ONOU");
+            pushAutoLogBg(prefs, todayISO, 0, "", "fail", errMsg);
+            recordAndNotify(prefs,
+                tr(lang, "تعذّر الحجز التلقائي", "Échec auto-réservation", "Auto-booking failed"),
+                errMsg, true, MEAL_CONN_FAIL_NOTIF_ID, CHANNEL_MEALS);
             return;
         }
 
@@ -913,8 +943,11 @@ public class BackgroundSyncWorker extends Worker {
         if (onouToken == null || onouToken.isEmpty()) {
             onouToken = loginOnou(onouBase, uuid, wilaya, residence, progresToken);
             if (onouToken == null || onouToken.isEmpty()) {
-                pushAutoLogBg(prefs, todayISO, 0, "", "fail",
-                    tr(lang, "تعذّر تسجيل الدخول إلى خدمة الإطعام ONOU", "Échec de connexion au service ONOU", "Failed to sign in to ONOU service"));
+                String errMsg = tr(lang, "تعذّر تسجيل الدخول إلى خدمة الإطعام ONOU", "Échec de connexion au service ONOU", "Failed to sign in to ONOU service");
+                pushAutoLogBg(prefs, todayISO, 0, "", "fail", errMsg);
+                recordAndNotify(prefs,
+                    tr(lang, "تعذّر الحجز التلقائي", "Échec auto-réservation", "Auto-booking failed"),
+                    errMsg, true, MEAL_CONN_FAIL_NOTIF_ID, CHANNEL_MEALS);
                 return;
             }
             prefs.edit().putString("onouToken", onouToken).apply();

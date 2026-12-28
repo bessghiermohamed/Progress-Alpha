@@ -223,6 +223,11 @@
         App.state.session.onouToken = res.onouToken;
         changed = true;
       }
+      if (res.authExpired === true) {
+        if (App.state && App.state.session && typeof App.showToast === 'function') {
+          App.showToast(T('انتهت جلسة PROGRES في الخلفية — يرجى تسجيل الدخول مجددًا لاستئناف الحجز التلقائي ومراقبة العلامات'), 'danger');
+        }
+      }
       if (res.gradeFingerprintsJson) {
         const g = JSON.parse(res.gradeFingerprintsJson);
         if (g && Object.keys(g).length) {

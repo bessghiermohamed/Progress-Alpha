@@ -72,11 +72,12 @@ import javax.crypto.spec.SecretKeySpec;
 public class BackgroundSyncWorker extends Worker {
     public static final String PREFS_NAME = "progress_plus_bg_sync";
     public static final String WORK_NAME = "progress_plus_bg_sync_work";
-    public static final String WORK_SPEC_VERSION = "60m_gentle_v3";
+    public static final String WORK_SPEC_VERSION = "60m_gentle_v4";
     private static final String CHANNEL_ID = "progress_alerts_v2";
     private static final String WEBETU_INFOS = "https://api-webetu.mesrs.dz/api/infos";
     private static final String DEFAULT_ONOU_BASE = "https://gs-api.onou.dz/api";
     private static final String HMAC_SECRET = "pUzHUW2WX54uCzhO8JC2eQ6g1Ol21upw";
+    private static final int AUTH_EXPIRED_NOTIF_ID = 60999;
 
     // Gentle rate-limiting & server-protection intervals
     private static final long BACKOFF_ON_PRESSURE_MS = 2L * 60L * 60L * 1000L;  // 2h pause if 429/5xx
@@ -96,6 +97,9 @@ public class BackgroundSyncWorker extends Worker {
         String token = prefs.getString("token", "");
         String uuid = prefs.getString("uuid", "");
         if (token == null || token.isEmpty() || uuid == null || uuid.isEmpty()) {
+            return Result.success();
+        }
+        if (prefs.getBoolean("authExpired", false)) {
             return Result.success();
         }
 
@@ -118,23 +122,53 @@ public class BackgroundSyncWorker extends Worker {
             return Result.success();
         }
 
+        boolean shouldRetry = false;
         try {
             if (localNotifEnabled) {
                 checkAcademicUpdates(prefs, token, uuid, now);
             }
-        } catch (AuthExpiredException | ServerBusyException e) {
+        } catch (AuthExpiredException e) {
+            handleAuthExpired(prefs);
             return Result.success();
+        } catch (ServerBusyException e) {
+            return Result.retry();
         } catch (Exception ignored) {
+            shouldRetry = true;
         }
 
         try {
-            if (autoMealsEnabled && System.currentTimeMillis() >= prefs.getLong("backoffUntilMs", 0L)) {
+            if (autoMealsEnabled && !prefs.getBoolean("authExpired", false) && System.currentTimeMillis() >= prefs.getLong("backoffUntilMs", 0L)) {
                 runAutoMealBooking(prefs, token, uuid, now);
             }
+        } catch (AuthExpiredException e) {
+            handleAuthExpired(prefs);
+            return Result.success();
+        } catch (ServerBusyException e) {
+            return Result.retry();
         } catch (Exception ignored) {
+            shouldRetry = true;
         }
 
-        return Result.success();
+        return shouldRetry ? Result.retry() : Result.success();
+    }
+
+    private void handleAuthExpired(SharedPreferences prefs) {
+        boolean alreadyNotified = prefs.getBoolean("authExpiredNotified", false);
+        String lang = getAppLang(prefs);
+        prefs.edit()
+            .putBoolean("authExpired", true)
+            .putBoolean("authExpiredNotified", true)
+            .putLong("authExpiredAtMs", System.currentTimeMillis())
+            .putString("onouToken", "")
+            .apply();
+        if (!alreadyNotified) {
+            String title = tr(lang, "انتهت جلسة PROGRES", "Session PROGRES expirée", "PROGRES session expired");
+            String body = tr(lang,
+                "افتح تطبيق Progress Alpha وسجّل الدخول مجددًا لاستئناف الحجز التلقائي ومراقبة العلامات.",
+                "Ouvrez Progress Alpha et reconnectez-vous pour reprendre l'auto-réservation et le suivi des notes.",
+                "Open Progress Alpha and sign in again to resume auto-booking and grade alerts.");
+            recordAndNotify(prefs, title, body, true, AUTH_EXPIRED_NOTIF_ID);
+        }
     }
 
     private static class AuthExpiredException extends Exception {}
@@ -916,6 +950,9 @@ public class BackgroundSyncWorker extends Worker {
                     pauseQuietly(350);
                     resp = httpRequest("POST", onouBase + "/reservemeal", body.toString(), "Bearer " + onouToken);
                 }
+                if (resp.status == 401 || resp.status == 403) {
+                    throw new AuthExpiredException();
+                }
             }
 
             if (resp.status >= 200 && resp.status < 300) {
@@ -1040,6 +1077,10 @@ public class BackgroundSyncWorker extends Worker {
     }
 
     private void recordAndNotify(SharedPreferences prefs, String title, String body, boolean fireOs) {
+        recordAndNotify(prefs, title, body, fireOs, 0);
+    }
+
+    private void recordAndNotify(SharedPreferences prefs, String title, String body, boolean fireOs, int fixedNotifId) {
         try {
             JSONArray q = new JSONArray(prefs.getString("pendingNotifsJson", "[]"));
             TimeZone tz = TimeZone.getTimeZone("Africa/Algiers");
@@ -1055,10 +1096,14 @@ public class BackgroundSyncWorker extends Worker {
             prefs.edit().putString("pendingNotifsJson", q.toString()).apply();
         } catch (Exception ignored) {}
 
-        if (fireOs) postOsNotification(title, body);
+        if (fireOs) postOsNotification(title, body, fixedNotifId);
     }
 
     private void postOsNotification(String title, String body) {
+        postOsNotification(title, body, 0);
+    }
+
+    private void postOsNotification(String title, String body, int fixedNotifId) {
         Context ctx = getApplicationContext();
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(ctx, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
@@ -1095,7 +1140,7 @@ public class BackgroundSyncWorker extends Worker {
             .setAutoCancel(true)
             .setContentIntent(pi);
 
-        int nid = (int) (60000 + (System.currentTimeMillis() % 30000));
+        int nid = fixedNotifId > 0 ? fixedNotifId : (int) (60000 + (System.currentTimeMillis() % 30000));
         nm.notify(nid, builder.build());
     }
 
@@ -1139,6 +1184,7 @@ const pluginJava = `package dz.webetu.plus;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.NetworkType;
@@ -1156,20 +1202,61 @@ import java.util.concurrent.TimeUnit;
 @CapacitorPlugin(name = "BackgroundSync")
 public class BackgroundSyncPlugin extends Plugin {
 
+    public static boolean ensureScheduled(Context ctx) {
+        if (ctx == null) return false;
+        SharedPreferences prefs = ctx.getSharedPreferences(BackgroundSyncWorker.PREFS_NAME, Context.MODE_PRIVATE);
+        String token = prefs.getString("token", "");
+        String uuid = prefs.getString("uuid", "");
+        boolean localNotifEnabled = prefs.getBoolean("localNotifEnabled", true);
+        boolean autoMealsEnabled = prefs.getBoolean("autoMealsEnabled", false);
+        boolean authExpired = prefs.getBoolean("authExpired", false);
+        String prevSpec = prefs.getString("workSpecVersion", "");
+        boolean specChanged = !BackgroundSyncWorker.WORK_SPEC_VERSION.equals(prevSpec);
+
+        WorkManager wm = WorkManager.getInstance(ctx);
+        if (token != null && !token.isEmpty() && uuid != null && !uuid.isEmpty() && !authExpired && (localNotifEnabled || autoMealsEnabled)) {
+            Constraints constraints = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build();
+            PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(
+                BackgroundSyncWorker.class,
+                60,
+                TimeUnit.MINUTES,
+                15,
+                TimeUnit.MINUTES
+            )
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+                .build();
+            wm.enqueueUniquePeriodicWork(
+                BackgroundSyncWorker.WORK_NAME,
+                specChanged ? ExistingPeriodicWorkPolicy.UPDATE : ExistingPeriodicWorkPolicy.KEEP,
+                req
+            );
+            if (specChanged) {
+                prefs.edit().putString("workSpecVersion", BackgroundSyncWorker.WORK_SPEC_VERSION).apply();
+            }
+            return true;
+        }
+        wm.cancelUniqueWork(BackgroundSyncWorker.WORK_NAME);
+        return false;
+    }
+
     @PluginMethod
     public void configure(PluginCall call) {
         Context ctx = getContext();
         SharedPreferences prefs = ctx.getSharedPreferences(BackgroundSyncWorker.PREFS_NAME, Context.MODE_PRIVATE);
 
+        String prevToken = prefs.getString("token", "");
         String token = call.getString("token", "");
+        String safeToken = token != null ? token : "";
         String uuid = call.getString("uuid", "");
         boolean localNotifEnabled = Boolean.TRUE.equals(call.getBoolean("localNotifEnabled", true));
         boolean autoMealsEnabled = Boolean.TRUE.equals(call.getBoolean("autoMealsEnabled", false));
-        String prevSpec = prefs.getString("workSpecVersion", "");
-        boolean specChanged = !BackgroundSyncWorker.WORK_SPEC_VERSION.equals(prevSpec);
+        boolean tokenChanged = !safeToken.isEmpty() && !safeToken.equals(prevToken);
 
         SharedPreferences.Editor ed = prefs.edit();
-        ed.putString("token", token != null ? token : "");
+        ed.putString("token", safeToken);
         ed.putString("uuid", uuid != null ? uuid : "");
         String appLang = call.getString("lang", "ar");
         ed.putString("lang", ("fr".equals(appLang) || "en".equals(appLang)) ? appLang : "ar");
@@ -1186,34 +1273,19 @@ public class BackgroundSyncPlugin extends Plugin {
         ed.putString("gradeFingerprintsJson", call.getString("gradeFingerprintsJson", "{}"));
         ed.putString("appealFingerprintsJson", call.getString("appealFingerprintsJson", "{}"));
         ed.putString("changeFingerprintsJson", call.getString("changeFingerprintsJson", "{}"));
-        ed.putString("workSpecVersion", BackgroundSyncWorker.WORK_SPEC_VERSION);
+        if (tokenChanged) {
+            ed.putBoolean("authExpired", false);
+            ed.putBoolean("authExpiredNotified", false);
+            ed.putLong("authExpiredAtMs", 0L);
+            ed.putLong("backoffUntilMs", 0L);
+        }
         ed.apply();
 
-        boolean scheduled = false;
-        WorkManager wm = WorkManager.getInstance(ctx);
-        if (token != null && !token.isEmpty() && uuid != null && !uuid.isEmpty() && (localNotifEnabled || autoMealsEnabled)) {
-            Constraints constraints = new Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build();
-            PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(
-                BackgroundSyncWorker.class,
-                60,
-                TimeUnit.MINUTES,
-                15,
-                TimeUnit.MINUTES
-            ).setConstraints(constraints).build();
-            wm.enqueueUniquePeriodicWork(
-                BackgroundSyncWorker.WORK_NAME,
-                specChanged ? ExistingPeriodicWorkPolicy.UPDATE : ExistingPeriodicWorkPolicy.KEEP,
-                req
-            );
-            scheduled = true;
-        } else {
-            wm.cancelUniqueWork(BackgroundSyncWorker.WORK_NAME);
-        }
+        boolean scheduled = ensureScheduled(ctx);
 
         JSObject ret = new JSObject();
         ret.put("scheduled", scheduled);
+        ret.put("authExpired", prefs.getBoolean("authExpired", false));
         call.resolve(ret);
     }
 
@@ -1255,6 +1327,8 @@ public class BackgroundSyncPlugin extends Plugin {
         ret.put("pendingAutoLogsJson", prefs.getString("pendingAutoLogsJson", "[]"));
         ret.put("autoMealsJson", prefs.getString("autoMealsJson", "{}"));
         ret.put("onouToken", prefs.getString("onouToken", ""));
+        ret.put("authExpired", prefs.getBoolean("authExpired", false));
+        ret.put("authExpiredAtMs", prefs.getLong("authExpiredAtMs", 0L));
         ret.put("gradeFingerprintsJson", prefs.getString("gradeFingerprintsJson", "{}"));
         ret.put("appealFingerprintsJson", prefs.getString("appealFingerprintsJson", "{}"));
         ret.put("changeFingerprintsJson", prefs.getString("changeFingerprintsJson", "{}"));
@@ -1573,6 +1647,9 @@ public class ReminderBootReceiver extends BroadcastReceiver {
         if (!allowed) return;
         try {
             ReminderScheduler.rescheduleAll(context.getApplicationContext());
+        } catch (Exception ignored) {}
+        try {
+            BackgroundSyncPlugin.ensureScheduled(context.getApplicationContext());
         } catch (Exception ignored) {}
     }
 }

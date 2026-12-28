@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "837496876730",
+    "project_id": "gen-lang-client-0096311020",
+    "storage_bucket": "gen-lang-client-0096311020.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:837496876730:android:6038638000461f36779c83",
+        "android_client_info": {
+          "package_name": "dz.webetu.plus"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "837496876730-a9q5b0sr555hv0masfhldfrie8tkdn5p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsmXXiwxYFNmce9nO8K-e2y153dyuAr4I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "837496876730-a9q5b0sr555hv0masfhldfrie8tkdn5p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:837496876730:android:5d3d4708a2822ae6779c83",
+        "android_client_info": {
+          "package_name": "dz.webetu.progressalpha"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "837496876730-a9q5b0sr555hv0masfhldfrie8tkdn5p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsmXXiwxYFNmce9nO8K-e2y153dyuAr4I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "837496876730-a9q5b0sr555hv0masfhldfrie8tkdn5p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

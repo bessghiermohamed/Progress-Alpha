@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "firestore": {
+    "database": "ai-studio-progressalpha-0a8bf1db-581b-4883-9705-f4ae5560f4fa",
+    "rules": "firestore.rules"
+  }
+}

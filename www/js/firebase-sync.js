@@ -4,6 +4,11 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  updateProfile,
   signOut
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 import {
@@ -50,6 +55,7 @@ let syncing = false;
 let lastSyncedAt = null;
 let cloudPushCount = null;
 let prefSyncTimer = null;
+let authMode = 'signin'; // 'signin' | 'signup'
 
 function handleFirestoreError(error, operationType, path) {
   const user = auth && auth.currentUser;
@@ -153,7 +159,7 @@ async function hashId(str) {
 }
 
 async function refreshCloudDeviceCount() {
-  if (!authReady || !currentUser || !db) {
+  if (!authReady || !currentUser || !currentUser.emailVerified || !db) {
     cloudPushCount = null;
     return 0;
   }
@@ -206,7 +212,7 @@ async function sendPushToAccount({ title, body, category = 'services', tone = 'i
 }
 
 async function ensureUserDocAndPull() {
-  if (!authReady || !currentUser || !db) return;
+  if (!authReady || !currentUser || !currentUser.emailVerified || !db) return;
   const uid = currentUser.uid;
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);
@@ -256,7 +262,7 @@ async function ensureUserDocAndPull() {
 }
 
 async function syncPrefsToCloud({ immediate = false } = {}) {
-  if (!authReady || !currentUser || !db) return false;
+  if (!authReady || !currentUser || !currentUser.emailVerified || !db) return false;
   if (prefSyncTimer) {
     clearTimeout(prefSyncTimer);
     prefSyncTimer = null;
@@ -364,6 +370,78 @@ async function signInCloudGoogle() {
   return currentUser;
 }
 
+async function signInCloudEmail(email, password) {
+  if (!auth) throw new Error(T('خدمة المزامنة السحابية غير جاهزة بعد'));
+  const cleanEmail = String(email || '').trim();
+  const cleanPass = String(password || '');
+  if (!cleanEmail || !cleanPass) {
+    throw new Error(T('أدخل البريد الإلكتروني وكلمة المرور'));
+  }
+  const res = await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
+  currentUser = res.user;
+  if (currentUser && currentUser.emailVerified) {
+    await ensureUserDocAndPull();
+  } else {
+    refreshCloudSyncUI();
+  }
+  return currentUser;
+}
+
+async function signUpCloudEmail(email, password, displayName = '') {
+  if (!auth) throw new Error(T('خدمة المزامنة السحابية غير جاهزة بعد'));
+  const cleanEmail = String(email || '').trim();
+  const cleanPass = String(password || '');
+  const cleanName = String(displayName || '').trim().slice(0, 120);
+  if (!cleanEmail || !cleanPass) {
+    throw new Error(T('أدخل البريد الإلكتروني وكلمة المرور'));
+  }
+  if (cleanPass.length < 6) {
+    throw new Error(T('كلمة المرور يجب أن تكون 6 أحرف على الأقل'));
+  }
+  const res = await createUserWithEmailAndPassword(auth, cleanEmail, cleanPass);
+  currentUser = res.user;
+  if (cleanName) {
+    await updateProfile(currentUser, { displayName: cleanName }).catch(() => {});
+  }
+  await sendEmailVerification(currentUser).catch(() => {});
+  refreshCloudSyncUI();
+  return currentUser;
+}
+
+async function sendCloudPasswordReset(email) {
+  if (!auth) throw new Error(T('خدمة المزامنة السحابية غير جاهزة بعد'));
+  const cleanEmail = String(email || '').trim();
+  if (!cleanEmail) {
+    throw new Error(T('أدخل بريدك الإلكتروني أولاً'));
+  }
+  await sendPasswordResetEmail(auth, cleanEmail);
+  return true;
+}
+
+async function resendCloudVerificationEmail() {
+  if (!auth || !currentUser) throw new Error(T('سجّل الدخول أولاً'));
+  await sendEmailVerification(currentUser);
+  return true;
+}
+
+async function refreshCloudEmailVerification() {
+  if (!auth || !currentUser) throw new Error(T('سجّل الدخول أولاً'));
+  await currentUser.reload();
+  currentUser = auth.currentUser;
+  if (currentUser && currentUser.emailVerified) {
+    await currentUser.getIdToken(true);
+    await ensureUserDocAndPull();
+    return true;
+  }
+  refreshCloudSyncUI();
+  return false;
+}
+
+function setCloudAuthMode(mode) {
+  authMode = mode === 'signup' ? 'signup' : 'signin';
+  refreshCloudSyncUI();
+}
+
 async function signOutCloudGoogle() {
   if (!auth) return;
   await signOut(auth);
@@ -374,7 +452,7 @@ async function signOutCloudGoogle() {
 }
 
 async function copyCloudUid() {
-  if (!currentUser || !currentUser.uid) throw new Error(T('اربط حساب Google أولاً'));
+  if (!currentUser || !currentUser.uid) throw new Error(T('سجّل الدخول أولاً'));
   const uid = String(currentUser.uid);
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     await navigator.clipboard.writeText(uid);
@@ -392,16 +470,18 @@ async function copyCloudUid() {
 }
 
 function getCloudSyncStatus() {
-    return {
-      ready: authReady,
-      signedIn: Boolean(currentUser),
-      uid: (currentUser && currentUser.uid) || '',
-      displayName: (currentUser && currentUser.displayName) || '',
-      photoURL: (currentUser && currentUser.photoURL) || '',
-      syncing,
-      lastSyncedAt,
-      deviceCount: cloudPushCount
-    };
+  return {
+    ready: authReady,
+    signedIn: Boolean(currentUser),
+    uid: (currentUser && currentUser.uid) || '',
+    email: (currentUser && currentUser.email) || '',
+    emailVerified: Boolean(currentUser && currentUser.emailVerified),
+    displayName: (currentUser && currentUser.displayName) || '',
+    photoURL: (currentUser && currentUser.photoURL) || '',
+    syncing,
+    lastSyncedAt,
+    deviceCount: cloudPushCount
+  };
 }
 
 function renderCloudCardHtml({ compact = false } = {}) {
@@ -418,8 +498,28 @@ function renderCloudCardHtml({ compact = false } = {}) {
     `;
   }
 
+  if (currentUser && !currentUser.emailVerified) {
+    const label = currentUser.displayName || currentUser.email || T('حساب غير مفعّل');
+    return `
+      <div class="push-card">
+        <div class="push-card-head">
+          <div class="push-card-copy">
+            <div class="sm bold">${esc(label)}</div>
+            <div class="xs muted">${esc(T('أرسلنا رابط تفعيل إلى بريدك الإلكتروني. فعّل حسابك ثم اضغط تحديث الحالة لبدء المزامنة.'))}</div>
+          </div>
+          <span class="tag tag-warn">${esc(T('غير مفعّل'))}</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm push-cta-btn" data-action="cloud-refresh-verification">${esc(T('تحقق من التفعيل'))}</button>
+        <div class="push-btn-row">
+          <button type="button" class="btn btn-soft btn-sm" data-action="cloud-resend-verification">${esc(T('إعادة إرسال الرابط'))}</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" data-action="cloud-sign-out">${esc(T('تسجيل الخروج'))}</button>
+        </div>
+      </div>
+    `;
+  }
+
   if (currentUser) {
-    const label = currentUser.displayName || T('حساب Google متصل');
+    const label = currentUser.displayName || currentUser.email || T('حساب متصل');
     const timeStr = lastSyncedAt
       ? `${String(lastSyncedAt.getHours()).padStart(2, '0')}:${String(lastSyncedAt.getMinutes()).padStart(2, '0')}`
       : '';
@@ -447,16 +547,38 @@ function renderCloudCardHtml({ compact = false } = {}) {
     `;
   }
 
+  const isSignup = authMode === 'signup';
+  const idSuffix = compact ? 'Notif' : 'Settings';
   return `
     <div class="push-card">
       <div class="push-card-head">
         <div class="push-card-copy">
-          <div class="sm bold">${esc(T(compact ? 'ربط حساب Google (Firebase)' : 'المزامنة السحابية (Google)'))}</div>
-          <div class="xs muted">${esc(T(compact ? 'اربط حسابك لحفظ اشتراكات Push وإرسال التنبيهات لكل أجهزتك.' : 'احفظ إعدادات المظهر واللغة وتفضيلات الإشعارات واشتراكات Push عبر أجهزتك. لا يتم حفظ كلمة مرور أو جلسة PROGRES.'))}</div>
+          <div class="sm bold">${esc(T(compact ? 'حساب Firebase (البريد وكلمة المرور)' : 'المزامنة السحابية (Firebase)'))}</div>
+          <div class="xs muted">${esc(T(compact ? 'سجّل الدخول أو أنشئ حساباً لحفظ اشتراكات Push ومزامنة الإعدادات.' : 'احفظ إعدادات المظهر واللغة وتفضيلات الإشعارات واشتراكات Push عبر أجهزتك. لا يتم حفظ كلمة مرور أو جلسة PROGRES.'))}</div>
         </div>
         <span class="tag tag-warn">${esc(T('اختياري'))}</span>
       </div>
-      <button type="button" class="btn btn-primary btn-sm push-cta-btn" data-action="cloud-sign-in">${esc(T('ربط حساب Google'))}</button>
+      <form class="cloud-auth-form" data-cloud-auth-form="1" data-cloud-auth-mode="${isSignup ? 'signup' : 'signin'}">
+        ${isSignup ? `
+        <div class="field">
+          <label for="cloudName${idSuffix}">${esc(T('الاسم (اختياري)'))}</label>
+          <input id="cloudName${idSuffix}" name="displayName" type="text" class="input" autocomplete="name" placeholder="${esc(T('اسمك المعروض'))}" />
+        </div>` : ''}
+        <div class="field">
+          <label for="cloudEmail${idSuffix}">${esc(T('البريد الإلكتروني'))}</label>
+          <input id="cloudEmail${idSuffix}" name="email" type="email" class="input" autocomplete="email" required placeholder="name@example.com" />
+        </div>
+        <div class="field">
+          <label for="cloudPass${idSuffix}">${esc(T('كلمة المرور'))}</label>
+          <input id="cloudPass${idSuffix}" name="password" type="password" class="input" autocomplete="${isSignup ? 'new-password' : 'current-password'}" minlength="6" required placeholder="••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm push-cta-btn" data-action="${isSignup ? 'cloud-email-signup' : 'cloud-email-signin'}">${esc(T(isSignup ? 'إنشاء حساب' : 'تسجيل الدخول'))}</button>
+      </form>
+      <div class="push-btn-row">
+        <button type="button" class="btn btn-soft btn-sm" data-action="cloud-toggle-auth-mode" data-mode="${isSignup ? 'signin' : 'signup'}">${esc(T(isSignup ? 'لدي حساب بالفعل' : 'إنشاء حساب جديد'))}</button>
+        ${!isSignup ? `<button type="button" class="btn btn-soft btn-sm" data-action="cloud-reset-password">${esc(T('نسيت كلمة المرور؟'))}</button>` : ''}
+      </div>
+      <button type="button" class="btn btn-soft btn-sm push-cta-btn" data-action="cloud-sign-in">${esc(T('المتابعة بحساب Google'))}</button>
     </div>
   `;
 }
@@ -468,11 +590,21 @@ function refreshCloudSyncUI() {
   if (notifBox) notifBox.innerHTML = renderCloudCardHtml({ compact: true });
 }
 
+async function loadFirebaseConfig() {
+  const urls = ['/firebase-applet-config.json', './firebase-applet-config.json'];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) return await res.json();
+    } catch (_) {}
+  }
+  return null;
+}
+
 async function initFirebase() {
   try {
-    const res = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
-    if (!res.ok) return;
-    const cfg = await res.json();
+    const cfg = await loadFirebaseConfig();
+    if (!cfg) return;
     app = initializeApp(cfg);
     db = getFirestore(app, cfg.firestoreDatabaseId);
     auth = getAuth(app);
@@ -488,7 +620,7 @@ async function initFirebase() {
       currentUser = user || null;
       refreshCloudSyncUI();
       if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
-      if (currentUser) {
+      if (currentUser && currentUser.emailVerified) {
         ensureUserDocAndPull().catch(() => {});
       }
     });
@@ -501,7 +633,14 @@ Object.assign(App, {
   OperationType,
   handleFirestoreError,
   signInCloudGoogle,
+  signInCloudEmail,
+  signUpCloudEmail,
+  sendCloudPasswordReset,
+  resendCloudVerificationEmail,
+  refreshCloudEmailVerification,
+  setCloudAuthMode,
   signOutCloudGoogle,
+  signOutCloud: signOutCloudGoogle,
   syncPrefsToCloud,
   syncPushSubToCloud,
   removePushSubFromCloud,

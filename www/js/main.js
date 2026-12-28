@@ -661,6 +661,102 @@
       return;
     }
 
+    if (action === 'cloud-toggle-auth-mode') {
+      const mode = actEl.dataset.mode === 'signup' ? 'signup' : 'signin';
+      if (typeof App.setCloudAuthMode === 'function') App.setCloudAuthMode(mode);
+      return;
+    }
+
+    if (action === 'cloud-email-signin' || action === 'cloud-email-signup') {
+      const form = actEl.closest('form');
+      if (!form) return;
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const emailInput = form.querySelector('input[name="email"]');
+      const passInput = form.querySelector('input[name="password"]');
+      const nameInput = form.querySelector('input[name="displayName"]');
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passInput ? passInput.value : '';
+      const displayName = nameInput ? nameInput.value.trim() : '';
+      actEl.disabled = true;
+      try {
+        if (action === 'cloud-email-signup') {
+          await App.signUpCloudEmail(email, password, displayName);
+          showToast(T('تم إنشاء الحساب وإرسال رابط التفعيل إلى بريدك الإلكتروني'), 'ok');
+        } else {
+          const user = await App.signInCloudEmail(email, password);
+          if (user && user.emailVerified) {
+            showToast(T('تم تسجيل الدخول ومزامنة إعداداتك'), 'ok');
+          } else {
+            showToast(T('تم تسجيل الدخول. يرجى تفعيل بريدك الإلكتروني لبدء المزامنة'), '');
+          }
+        }
+      } catch (err) {
+        const code = err && err.code;
+        let msg = (err && err.message) || T('تعذّر إتمام العملية');
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          msg = T('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        } else if (code === 'auth/email-already-in-use') {
+          msg = T('هذا البريد الإلكتروني مستخدم بالفعل');
+        } else if (code === 'auth/weak-password') {
+          msg = T('كلمة المرور ضعيفة (6 أحرف على الأقل)');
+        } else if (code === 'auth/invalid-email') {
+          msg = T('صيغة البريد الإلكتروني غير صحيحة');
+        }
+        showToast(msg, 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-reset-password') {
+      const card = actEl.closest('.push-card');
+      const emailInput = card ? card.querySelector('input[name="email"]') : null;
+      const email = emailInput ? emailInput.value.trim() : '';
+      actEl.disabled = true;
+      try {
+        await App.sendCloudPasswordReset(email);
+        showToast(T('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني'), 'ok');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر إرسال رابط إعادة التعيين'), 'danger');
+      } finally {
+        actEl.disabled = false;
+      }
+      return;
+    }
+
+    if (action === 'cloud-resend-verification') {
+      actEl.disabled = true;
+      try {
+        await App.resendCloudVerificationEmail();
+        showToast(T('تمت إعادة إرسال رابط التفعيل إلى بريدك الإلكتروني'), 'ok');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر إرسال رابط التفعيل'), 'danger');
+      } finally {
+        actEl.disabled = false;
+      }
+      return;
+    }
+
+    if (action === 'cloud-refresh-verification') {
+      actEl.disabled = true;
+      try {
+        const verified = await App.refreshCloudEmailVerification();
+        if (verified) {
+          showToast(T('تم تفعيل البريد الإلكتروني ومزامنة إعداداتك'), 'ok');
+        } else {
+          showToast(T('لم يتم تفعيل البريد الإلكتروني بعد. تحقق من بريدك وحاول مجدداً'), '');
+        }
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر التحقق من التفعيل'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
     if (action === 'cloud-sign-in') {
       actEl.disabled = true;
       try {
@@ -1270,6 +1366,13 @@
   // Form submissions
   document.addEventListener('submit', async (e) => {
     const { $, ui, state, api, showToast } = App;
+
+    if (e.target && e.target.dataset && e.target.dataset.cloudAuthForm) {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn && !submitBtn.disabled) submitBtn.click();
+      return;
+    }
 
     if (e.target.id === 'loginForm') {
       e.preventDefault();

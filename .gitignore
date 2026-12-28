@@ -10,3 +10,5 @@ dist/
 .env
 .env.*
 !.env.example
+.wrangler/
+automation-worker/.dev.vars

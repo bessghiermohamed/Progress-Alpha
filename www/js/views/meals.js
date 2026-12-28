@@ -522,11 +522,16 @@
       }
     }
 
+    if (typeof App.renderCloudCard === 'function') App.renderCloudCard();
+
     // Quiet environment capability footnote at bottom
     const envNotice = $('autoEnvNotice');
     if (envNotice) {
       const hasNativeBg = Boolean(global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.BackgroundSync);
-      envNotice.innerHTML = `${ICONS.info}<span>${escapeHtml(hasNativeBg
+      const cloudOn = typeof App.cloudAutomationTakesOver === 'function' && App.cloudAutomationTakesOver();
+      envNotice.innerHTML = cloudOn
+        ? `${ICONS.info}<span>${escapeHtml(T('الحجز ومراقبة العلامات يعملان من السحابة الآن — لا حاجة لتشغيل هاتفك، وتصلك الإشعارات عبر Firebase.'))}</span>`
+        : `${ICONS.info}<span>${escapeHtml(hasNativeBg
         ? T('في تطبيق Android المثبّت يعمل الفحص والحجز في الخلفية تلقائياً دون فتح التطبيق طالما الجلسة صالحة والإنترنت متوفر.')
         : T('في المتصفح يعمل الحجز التلقائي عند فتح التطبيق أو تحديثه فقط؛ العمل في الخلفية دون فتح التطبيق يتطلب تطبيق Android (APK) لأن الخادم الحالي لا يحفظ بيانات دخولك.')
       )}</span>`;

@@ -1701,6 +1701,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BackgroundSyncPlugin.class);
         super.onCreate(savedInstanceState);
+        // Notification channels used by the native worker and by FCM cloud pushes (progress_*_v1)
+        try {
+            BackgroundSyncWorker.ensureChannels(this);
+        } catch (Exception ignored) {}
     }
 }
 `;

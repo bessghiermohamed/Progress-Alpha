@@ -601,6 +601,42 @@
     'فعّل Push Notifications أولاً على جهاز واحد على الأقل': {
       fr: 'Activez d’abord les Push sur au moins un appareil',
       en: 'Enable Push Notifications on at least one device first'
-    }
+    },
+    // Save Session
+    'حفظ الجلسة على هذا الجهاز': { fr: 'Rester connecté sur cet appareil', en: 'Keep me signed in on this device' },
+    'تبقى مسجّلاً تلقائياً (تشفير محلي آمن دون حفظ كلمة المرور)': {
+      fr: 'Session chiffrée localement sans enregistrer votre mot de passe',
+      en: 'Encrypted locally without saving your password'
+    },
+    'الجلسة والأمان': { fr: 'Session et sécurité', en: 'Session & Security' },
+    'حفظ الجلسة تلقائياً': { fr: 'Sauvegarder la session', en: 'Save session automatically' },
+    'مشفّرة محلياً على هذا الجهاز فقط — لا تُرفع للسحابة': {
+      fr: 'Chiffrée localement sur cet appareil uniquement',
+      en: 'Encrypted locally on this device only — never uploaded'
+    },
+    'جلسة مؤقتة: يتم تسجيل الخروج عند إغلاق المتصفح': {
+      fr: 'Session temporaire : déconnexion à la fermeture',
+      en: 'Temporary session: signed out when browser closes'
+    },
+    'حالة الجلسة': { fr: 'État de la session', en: 'Session status' },
+    'محفوظة ومشفّرة': { fr: 'Enregistrée et chiffrée', en: 'Saved & encrypted' },
+    'مؤقتة': { fr: 'Temporaire', en: 'Temporary' },
+    'تم تفعيل حفظ الجلسة المشفّرة على هذا الجهاز': {
+      fr: 'Sauvegarde chiffrée de la session activée',
+      en: 'Encrypted session saving enabled on this device'
+    },
+    'تم إيقاف حفظ الجلسة — ستنتهي الجلسة عند إغلاق التطبيق': {
+      fr: 'Session non enregistrée — déconnexion à la fermeture',
+      en: 'Session saving disabled — clears when app closes'
+    },
+    'ربط حساب Google (Firebase)': { fr: 'Lier Google (Firebase)', en: 'Link Google (Firebase)' },
+    'اربط حسابك لحفظ اشتراكات Push وإرسال التنبيهات لكل أجهزتك.': {
+      fr: 'Liez votre compte pour synchroniser les Push sur tous vos appareils.',
+      en: 'Link your account to sync Push subscriptions across devices.'
+    },
+    'نسخ معرّف الحساب (UID)': { fr: 'Copier l’ID (UID)', en: 'Copy account UID' },
+    'اربط حساب Google أولاً': { fr: 'Liez d’abord Google', en: 'Link Google first' },
+    'تم نسخ معرّف الحساب (UID)': { fr: 'UID copié', en: 'Account UID copied' },
+    'تعذّر نسخ معرّف الحساب': { fr: 'Impossible de copier l’UID', en: 'Failed to copy UID' }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

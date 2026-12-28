@@ -383,6 +383,13 @@
     App.closeFullscreenCard();
     App.$('appShell').classList.add('hidden');
     App.$('loginView').classList.remove('hidden');
+    const remChk = App.$('loginRememberCheck');
+    const rememberOn = App.state.rememberSession !== false;
+    if (remChk) remChk.checked = rememberOn;
+    const userEl = App.$('loginUser');
+    if (userEl && rememberOn && App.state.lastUsername && !userEl.value) {
+      userEl.value = String(App.state.lastUsername);
+    }
   }
 
   function showAppShell() {
@@ -694,6 +701,16 @@
       } finally {
         actEl.disabled = false;
         if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-copy-uid') {
+      try {
+        await App.copyCloudUid();
+        showToast(T('تم نسخ معرّف الحساب (UID)'), 'ok');
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر نسخ معرّف الحساب'), 'danger');
       }
       return;
     }
@@ -1265,6 +1282,10 @@
         return;
       }
       state.policyAcceptedVersion = App.POLICY_VERSION;
+      const remChk = $('loginRememberCheck');
+      const rememberOn = remChk ? Boolean(remChk.checked) : true;
+      state.rememberSession = rememberOn;
+      state.lastUsername = rememberOn ? user : '';
       const btn = $('loginBtn');
       btn.disabled = true;
       btn.textContent = T('جاري الدخول...');
@@ -1384,6 +1405,26 @@
         App.scheduleLocalReminders().then(App.refreshNotifDiagUI);
         showToast(T('تم إيقاف تنبيهات الهاتف'), '');
       }
+      return;
+    }
+    if (t.id === 'rememberSessionToggle') {
+      state.rememberSession = Boolean(t.checked);
+      if (!state.rememberSession) {
+        state.lastUsername = '';
+      } else if (state.session && state.session.uuid && !state.lastUsername) {
+        state.lastUsername = String(state.session.uuid);
+      }
+      App.saveState();
+      if (!state.rememberSession && global.WebetuStorage && typeof global.WebetuStorage.clearSessionOnly === 'function') {
+        global.WebetuStorage.clearSessionOnly();
+      }
+      App.openAccountSheet();
+      showToast(
+        state.rememberSession
+          ? T('تم تفعيل حفظ الجلسة المشفّرة على هذا الجهاز')
+          : T('تم إيقاف حفظ الجلسة — ستنتهي الجلسة عند إغلاق التطبيق'),
+        state.rememberSession ? 'ok' : ''
+      );
       return;
     }
     if (t.id === 'autoMealToggle') {

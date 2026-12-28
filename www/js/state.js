@@ -108,6 +108,8 @@
       localNotifEnabled: true,
       notifPrefs: { grades: true, meals: true, study: true, services: true },
       classRemindBeforeMin: 15,
+      rememberSession: true,
+      lastUsername: '',
       policyAcceptedVersion: '',
       forcedUpdate: null,
       dismissedUpdateVersion: '',

@@ -52,6 +52,7 @@
     ];
     const remindMin = Number(state.classRemindBeforeMin || 15);
     const notifOn = Boolean(state.localNotifEnabled);
+    const rememberOn = state.rememberSession !== false;
     const curLang = global.I18n ? global.I18n.getLang() : 'ar';
 
     openSheet(`
@@ -130,6 +131,27 @@
             </span>
             <span class="muted dir-chev">${ICONS.chevronLeft}</span>
           </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-sec-title">${escapeHtml(T('الجلسة والأمان'))}</div>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div>
+              <div class="sm bold">${escapeHtml(T('حفظ الجلسة تلقائياً'))}</div>
+              <div class="xs muted">${escapeHtml(rememberOn ? T('مشفّرة محلياً على هذا الجهاز فقط — لا تُرفع للسحابة') : T('جلسة مؤقتة: يتم تسجيل الخروج عند إغلاق المتصفح'))}</div>
+            </div>
+            <label class="switch">
+              <input id="rememberSessionToggle" type="checkbox" ${rememberOn ? 'checked' : ''} />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="settings-divider"></div>
+          <div class="settings-row">
+            <span class="xs muted">${escapeHtml(T('حالة الجلسة'))}</span>
+            <span id="sessionStateBadge" class="tag ${rememberOn ? 'tag-ok' : 'tag-warn'}">${escapeHtml(rememberOn ? T('محفوظة ومشفّرة') : T('مؤقتة'))}</span>
+          </div>
         </div>
       </div>
 
@@ -384,6 +406,8 @@
               <span class="tag">${escapeHtml(T('جاري الفحص...'))}</span>
             </div>
           </div>
+          <div class="settings-divider"></div>
+          <div id="firebaseNotifBox"></div>
         </div>
       </div>
 
@@ -436,6 +460,7 @@
     `);
     refreshNotifDiagUI();
     if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
+    if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
   }
 
   function openAppealSheet(kind, mcId, title, initialMotif = 1) {

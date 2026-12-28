@@ -163,8 +163,13 @@
     const rawState = await kvGet(STATE_KEY);
     if (rawState) {
       try { parsed = JSON.parse(rawState); } catch (_) { parsed = null; }
-      const rawSession = await kvGet(SESSION_KEY);
-      if (rawSession) session = await decryptSession(rawSession);
+      const shouldRestore = !parsed || parsed.rememberSession !== false;
+      if (shouldRestore) {
+        const rawSession = await kvGet(SESSION_KEY);
+        if (rawSession) session = await decryptSession(rawSession);
+      } else {
+        await kvRemove(SESSION_KEY);
+      }
     } else {
       // Seamless migration from legacy v2/v3.0 plaintext localStorage
       try {
@@ -187,7 +192,9 @@
       theme: migratedStyle ? (parsed.theme || 'light') : (parsed.theme || 'light'),
       accent: migratedStyle ? 'emerald' : (parsed.accent || 'emerald'),
       uiStyleVersion: 'studyzen_green_v2',
-      session: session || null,
+      rememberSession: parsed.rememberSession !== false,
+      lastUsername: parsed.rememberSession !== false ? String(parsed.lastUsername || '').slice(0, 64) : '',
+      session: (parsed.rememberSession !== false && session) ? session : null,
       study: { ...base.study, ...(parsed.study || {}) },
       yearArchiveCache: { ...(parsed.yearArchiveCache || {}) },
       syncMeta: { ...base.syncMeta, ...(parsed.syncMeta || {}) },
@@ -217,12 +224,16 @@
   function persistState(stateObj) {
     const snapshot = { ...stateObj };
     const sess = snapshot.session ? { ...snapshot.session } : null;
+    const shouldPersistSession = snapshot.rememberSession !== false;
+    if (!shouldPersistSession) {
+      snapshot.lastUsername = '';
+    }
     delete snapshot.session; // Never store session plaintext in general state blob
 
     saveQueue = saveQueue.then(async () => {
       try {
         await kvSet(STATE_KEY, JSON.stringify(snapshot));
-        if (sess) {
+        if (sess && shouldPersistSession) {
           const enc = await encryptSession(sess);
           await kvSet(SESSION_KEY, enc);
         } else {

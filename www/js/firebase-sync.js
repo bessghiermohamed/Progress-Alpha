@@ -285,7 +285,7 @@ async function syncPrefsToCloud({ immediate = false } = {}) {
 }
 
 async function syncPushSubToCloud(subJson, prefs) {
-  if (!authReady || !currentUser || !db || !subJson || !subJson.keys) return false;
+  if (!authReady || !currentUser || !currentUser.emailVerified || !db || !subJson || !subJson.keys) return false;
   const endpoint = String(subJson.endpoint || '').trim();
   const p256dh = String(subJson.keys.p256dh || '').trim();
   const authKey = String(subJson.keys.auth || '').trim();
@@ -373,10 +373,29 @@ async function signOutCloudGoogle() {
   refreshCloudSyncUI();
 }
 
+async function copyCloudUid() {
+  if (!currentUser || !currentUser.uid) throw new Error(T('اربط حساب Google أولاً'));
+  const uid = String(currentUser.uid);
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(uid);
+    return uid;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = uid;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  return uid;
+}
+
 function getCloudSyncStatus() {
     return {
       ready: authReady,
       signedIn: Boolean(currentUser),
+      uid: (currentUser && currentUser.uid) || '',
       displayName: (currentUser && currentUser.displayName) || '',
       photoURL: (currentUser && currentUser.photoURL) || '',
       syncing,
@@ -385,13 +404,10 @@ function getCloudSyncStatus() {
     };
 }
 
-function refreshCloudSyncUI() {
-  const box = App && App.$ ? App.$('cloudSyncBox') : null;
-  if (!box) return;
+function renderCloudCardHtml({ compact = false } = {}) {
   const esc = App.escapeHtml;
-
   if (!authReady) {
-    box.innerHTML = `
+    return `
       <div class="settings-row">
         <div class="push-card-copy">
           <div class="sm bold">${esc(T('المزامنة السحابية (Firebase)'))}</div>
@@ -400,7 +416,6 @@ function refreshCloudSyncUI() {
         <span class="tag">${esc(T('جاري الفحص...'))}</span>
       </div>
     `;
-    return;
   }
 
   if (currentUser) {
@@ -414,7 +429,7 @@ function refreshCloudSyncUI() {
     const subCopy = syncing
       ? T('جاري المزامنة...')
       : ((timeStr ? T('متزامن الآن • {t}', { t: timeStr }) : T('يتم حفظ تفضيلاتك وإعدادات الإشعارات سحابياً فقط (دون كلمة مرور PROGRES)')) + devHint);
-    box.innerHTML = `
+    return `
       <div class="push-card">
         <div class="push-card-head">
           <div class="push-card-copy">
@@ -425,26 +440,32 @@ function refreshCloudSyncUI() {
         </div>
         <button type="button" class="btn btn-primary btn-sm push-cta-btn" data-action="cloud-test-push">${esc(T('اختبار كل الأجهزة'))}</button>
         <div class="push-btn-row">
-          <button type="button" class="btn btn-soft btn-sm" data-action="cloud-sync-now">${esc(T('مزامنة الآن'))}</button>
-          <button type="button" class="btn btn-danger-soft btn-sm" data-action="cloud-sign-out">${esc(T('فصل'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="cloud-copy-uid">${esc(T('نسخ معرّف الحساب (UID)'))}</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" data-action="${compact ? 'cloud-sync-now' : 'cloud-sign-out'}">${esc(T(compact ? 'مزامنة الآن' : 'فصل'))}</button>
         </div>
       </div>
     `;
-    return;
   }
 
-  box.innerHTML = `
+  return `
     <div class="push-card">
       <div class="push-card-head">
         <div class="push-card-copy">
-          <div class="sm bold">${esc(T('المزامنة السحابية (Google)'))}</div>
-          <div class="xs muted">${esc(T('احفظ إعدادات المظهر واللغة وتفضيلات الإشعارات واشتراكات Push عبر أجهزتك. لا يتم حفظ كلمة مرور أو جلسة PROGRES.'))}</div>
+          <div class="sm bold">${esc(T(compact ? 'ربط حساب Google (Firebase)' : 'المزامنة السحابية (Google)'))}</div>
+          <div class="xs muted">${esc(T(compact ? 'اربط حسابك لحفظ اشتراكات Push وإرسال التنبيهات لكل أجهزتك.' : 'احفظ إعدادات المظهر واللغة وتفضيلات الإشعارات واشتراكات Push عبر أجهزتك. لا يتم حفظ كلمة مرور أو جلسة PROGRES.'))}</div>
         </div>
         <span class="tag tag-warn">${esc(T('اختياري'))}</span>
       </div>
       <button type="button" class="btn btn-primary btn-sm push-cta-btn" data-action="cloud-sign-in">${esc(T('ربط حساب Google'))}</button>
     </div>
   `;
+}
+
+function refreshCloudSyncUI() {
+  const box = App && App.$ ? App.$('cloudSyncBox') : null;
+  if (box) box.innerHTML = renderCloudCardHtml({ compact: false });
+  const notifBox = App && App.$ ? App.$('firebaseNotifBox') : null;
+  if (notifBox) notifBox.innerHTML = renderCloudCardHtml({ compact: true });
 }
 
 async function initFirebase() {
@@ -456,6 +477,7 @@ async function initFirebase() {
     db = getFirestore(app, cfg.firestoreDatabaseId);
     auth = getAuth(app);
     googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     if (typeof window !== 'undefined') {
       testConnection();
@@ -465,6 +487,7 @@ async function initFirebase() {
       authReady = true;
       currentUser = user || null;
       refreshCloudSyncUI();
+      if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
       if (currentUser) {
         ensureUserDocAndPull().catch(() => {});
       }
@@ -484,6 +507,7 @@ Object.assign(App, {
   removePushSubFromCloud,
   refreshCloudDeviceCount,
   getCloudIdToken,
+  copyCloudUid,
   sendPushToAccount,
   getCloudSyncStatus,
   refreshCloudSyncUI

@@ -186,7 +186,9 @@
     if (!saved) throw new Error(T('تعذّر حفظ اشتراك Push على الخادم'));
 
     if (typeof App.syncPushSubToCloud === 'function') {
-      App.syncPushSubToCloud(sub.toJSON(), getPrefs()).catch(() => {});
+      try {
+        await App.syncPushSubToCloud(sub.toJSON(), getPrefs());
+      } catch (_) {}
     }
 
     App.state.localNotifEnabled = true;

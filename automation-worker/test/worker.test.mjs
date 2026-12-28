@@ -152,11 +152,12 @@ test('scheduler: books planned meals in the 3-day window, pushes FCM summary, lo
   assert.equal(st.onouToken, `onou-2217D1234`, 'ONOU session kept for reuse');
 
   // everything booked → no more ONOU calls until tomorrow's slot
-  const callsBefore = net.state.calls.length;
+  const upstreamCalls = () => net.state.calls.filter((c) => !c.url.endsWith('/configuration')).length;
+  const callsBefore = upstreamCalls();
   freeze(t, now + 3600000);
   const again = await tick(env, ctx);
   assert.equal(again.processed, 0, 'not due anymore');
-  assert.equal(net.state.calls.length, callsBefore);
+  assert.equal(upstreamCalls(), callsBefore, 'no MESRS/ONOU calls until tomorrow (only the hourly reachability probe)');
 });
 
 test('scheduler: anti-waste reminder 15 min before the slot, then booking after the grace window', async (t) => {

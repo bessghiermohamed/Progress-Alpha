@@ -134,6 +134,18 @@
       </div>
 
       <div class="settings-section">
+        <div class="settings-sec-title">${escapeHtml(T('المزامنة السحابية'))}</div>
+        <div class="settings-group">
+          <div id="cloudSyncBox">
+            <div class="settings-row">
+              <span class="xs muted">${escapeHtml(T('المزامنة السحابية (Google)'))}</span>
+              <span class="tag">${escapeHtml(T('جاري الفحص...'))}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
         <div class="settings-sec-title">${escapeHtml(T('أدوات الطالب'))}</div>
         <div class="settings-group">
           <button type="button" class="settings-row settings-row-btn" data-action="open-bourse-pdf">
@@ -178,6 +190,7 @@
       <div class="settings-version ltr">Progress group 1 v${escapeHtml(App.APP_VERSION)}</div>
     `);
     refreshNotifDiagUI();
+    if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
   }
 
   function openPolicySheet(requireAccept = false) {

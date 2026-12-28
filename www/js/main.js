@@ -533,6 +533,7 @@
         state.lang = nextLang;
         App.saveState();
         applyLanguageUi();
+        if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
         if (state.session && state.session.token) {
           syncNativeBackgroundConfig();
           App.scheduleLocalReminders();
@@ -552,6 +553,7 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       App.saveState();
       App.applyTheme();
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       return;
     }
 
@@ -559,6 +561,7 @@
       state.theme = actEl.dataset.val;
       App.saveState();
       App.applyTheme();
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       App.openAccountSheet();
       return;
     }
@@ -567,6 +570,7 @@
       state.accent = actEl.dataset.val;
       App.saveState();
       App.applyTheme();
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       App.openAccountSheet();
       return;
     }
@@ -646,6 +650,76 @@
       } finally {
         actEl.disabled = false;
         if (typeof App.refreshPushStatusUI === 'function') App.refreshPushStatusUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-sign-in') {
+      actEl.disabled = true;
+      try {
+        await App.signInCloudGoogle();
+        showToast(T('تم ربط حساب Google ومزامنة إعداداتك'), 'ok');
+      } catch (err) {
+        const msg = (err && err.code === 'auth/popup-closed-by-user')
+          ? T('تم إلغاء تسجيل الدخول بحساب Google')
+          : ((err && err.message) || T('تعذّر ربط حساب Google'));
+        showToast(msg, '');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-test-push') {
+      actEl.disabled = true;
+      try {
+        const res = await App.sendPushToAccount({
+          title: T('إشعار خارجي تجريبي — Progress group 1'),
+          body: T('الإشعارات الخارجية مفعّلة بنجاح عبر Firebase وستصلك على جميع أجهزتك المرتبطة.'),
+          category: 'services',
+          tone: 'ok',
+          route: { tab: 'home' },
+          force: true
+        });
+        if (res && res.ok && res.data && res.data.sent > 0) {
+          showToast(T('تم إرسال الإشعار إلى {n} جهاز', { n: res.data.sent }), 'ok');
+        } else if (res && res.status === 404) {
+          showToast(T('فعّل Push Notifications أولاً على جهاز واحد على الأقل'), '');
+        } else {
+          showToast((res && res.data && res.data.error) || T('تعذّر إرسال إشعار Push'), 'danger');
+        }
+      } catch (err) {
+        showToast((err && err.message) || T('تعذّر إرسال إشعار Push'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-sync-now') {
+      actEl.disabled = true;
+      try {
+        await App.syncPrefsToCloud({ immediate: true });
+        if (typeof App.refreshCloudDeviceCount === 'function') await App.refreshCloudDeviceCount();
+        showToast(T('تمت مزامنة الإعدادات بنجاح'), 'ok');
+      } catch (_) {
+        showToast(T('تعذّرت المزامنة حالياً'), 'danger');
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.refreshCloudSyncUI === 'function') App.refreshCloudSyncUI();
+      }
+      return;
+    }
+
+    if (action === 'cloud-sign-out') {
+      actEl.disabled = true;
+      try {
+        await App.signOutCloudGoogle();
+        showToast(T('تم فصل حساب Google'), '');
+      } finally {
+        actEl.disabled = false;
       }
       return;
     }
@@ -832,6 +906,7 @@
       const mins = Math.max(5, Math.min(120, Number(actEl.dataset.val) || 15));
       state.classRemindBeforeMin = mins;
       App.saveState();
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       App.openAccountSheet();
       await App.scheduleLocalReminders();
       showToast(mins === 60 ? T('سيصلك التذكير قبل ساعة من الحصة') : T('سيصلك التذكير قبل {n} دقيقة من الحصة', { n: mins }), 'ok');
@@ -1294,6 +1369,7 @@
       state.localNotifEnabled = t.checked;
       App.saveState();
       syncNativeBackgroundConfig();
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       const remindRow = App.$('classRemindRow');
       if (remindRow) {
         remindRow.classList.toggle('is-dimmed', !t.checked);
@@ -1355,6 +1431,7 @@
       App.saveState();
       syncNativeBackgroundConfig();
       if (typeof App.syncPushPrefs === 'function') App.syncPushPrefs(state.notifPrefs);
+      if (typeof App.syncPrefsToCloud === 'function') App.syncPrefsToCloud();
       App.scheduleLocalReminders();
       showToast(t.checked ? T('تم تفعيل هذا النوع من الإشعارات') : T('تم إيقاف هذا النوع من الإشعارات'), '');
       return;

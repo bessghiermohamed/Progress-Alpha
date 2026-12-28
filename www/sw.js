@@ -79,3 +79,43 @@ self.addEventListener('notificationclick', (event) => {
     }
   })());
 });
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const oldSub = event.oldSubscription;
+      const appServerKey = (oldSub && oldSub.options && oldSub.options.applicationServerKey) || null;
+      let newSub = event.newSubscription || null;
+      if (!newSub) {
+        let keyBytes = appServerKey;
+        if (!keyBytes) {
+          const keyRes = await fetch('/api/push/public-key', { cache: 'no-store' });
+          if (!keyRes.ok) return;
+          const keyData = await keyRes.json();
+          if (!keyData || !keyData.publicKey) return;
+          const pad = '='.repeat((4 - (keyData.publicKey.length % 4)) % 4);
+          const b64 = (keyData.publicKey + pad).replace(/-/g, '+').replace(/_/g, '/');
+          const raw = atob(b64);
+          keyBytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i += 1) keyBytes[i] = raw.charCodeAt(i);
+        }
+        newSub = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: keyBytes
+        });
+      }
+      if (newSub) {
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: newSub.toJSON() })
+        });
+        const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        windowClients.forEach((client) => {
+          client.postMessage({ type: 'PUSH_SUB_CHANGED', subscription: newSub.toJSON() });
+        });
+      }
+    } catch (_) {}
+  })());
+});
+

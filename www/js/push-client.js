@@ -73,10 +73,10 @@
     return cachedPublicKey;
   }
 
-  async function postJson(path, body) {
+  async function postJson(path, body, extraHeaders = {}) {
     const res = await fetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...extraHeaders },
       body: JSON.stringify(body)
     });
     const data = await res.json().catch(() => ({}));
@@ -117,11 +117,16 @@
 
   async function syncSubscriptionWithServer(sub) {
     if (!sub) return false;
+    const headers = {};
+    if (typeof App.getCloudIdToken === 'function') {
+      const token = await App.getCloudIdToken().catch(() => '');
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
     const { ok } = await postJson('/api/push/subscribe', {
       subscription: sub.toJSON(),
       prefs: getPrefs(),
       lang: getLang()
-    });
+    }, headers);
     return ok;
   }
 
@@ -180,6 +185,10 @@
     const saved = await syncSubscriptionWithServer(sub);
     if (!saved) throw new Error(T('تعذّر حفظ اشتراك Push على الخادم'));
 
+    if (typeof App.syncPushSubToCloud === 'function') {
+      App.syncPushSubToCloud(sub.toJSON(), getPrefs()).catch(() => {});
+    }
+
     App.state.localNotifEnabled = true;
     App.saveState();
     App.ui.pushStatus = await getPushStatus();
@@ -192,6 +201,9 @@
     if (sub) {
       const endpoint = sub.endpoint;
       await postJson('/api/push/unsubscribe', { endpoint }).catch(() => {});
+      if (typeof App.removePushSubFromCloud === 'function') {
+        App.removePushSubFromCloud(endpoint).catch(() => {});
+      }
       await sub.unsubscribe().catch(() => {});
     }
     cachedSub = null;
@@ -201,10 +213,14 @@
 
   async function syncPushPrefs(prefs) {
     if (!cachedSub || !cachedSub.endpoint) return false;
+    const mergedPrefs = prefs || getPrefs();
     const res = await postJson('/api/push/preferences', {
       endpoint: cachedSub.endpoint,
-      prefs: prefs || getPrefs()
+      prefs: mergedPrefs
     });
+    if (typeof App.syncPushSubToCloud === 'function') {
+      App.syncPushSubToCloud(cachedSub.toJSON(), mergedPrefs).catch(() => {});
+    }
     if (res.status === 404) {
       return syncSubscriptionWithServer(cachedSub);
     }
@@ -255,6 +271,17 @@
       await enablePushNotifications();
     } else if (cachedSub) {
       await syncSubscriptionWithServer(cachedSub);
+    }
+    if (typeof App.getCloudSyncStatus === 'function' && App.getCloudSyncStatus().signedIn && typeof App.sendPushToAccount === 'function') {
+      const multi = await App.sendPushToAccount({
+        title: T('إشعار Push تجريبي — Progress group 1'),
+        body: T('الإشعارات الخارجية مفعّلة بنجاح عبر Firebase وستصلك على جميع أجهزتك المرتبطة.'),
+        category: 'services',
+        tone: 'ok',
+        route: { tab: 'home' },
+        force: true
+      });
+      if (multi && multi.ok && multi.data && multi.data.sent > 0) return multi.data;
     }
     if (!cachedSub || !cachedSub.endpoint) {
       throw new Error(T('فعّل Push Notifications أولاً'));
@@ -312,6 +339,14 @@
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'NOTIFICATION_CLICK' && msg.route) {
         applyRoute(msg.route);
+      } else if (msg.type === 'PUSH_SUB_CHANGED' && msg.subscription) {
+        if (typeof App.syncPushSubToCloud === 'function') {
+          App.syncPushSubToCloud(msg.subscription, getPrefs()).catch(() => {});
+        }
+        getPushStatus().then((st) => {
+          App.ui.pushStatus = st;
+          if (cachedSub) syncSubscriptionWithServer(cachedSub).catch(() => {});
+        }).catch(() => {});
       } else if (msg.type === 'PUSH_RECEIVED' && msg.payload && App.state && App.state.session) {
         const p = msg.payload;
         // Avoid duplicating test pushes already pushed locally

@@ -7,3 +7,6 @@ dist/
 *.jks
 *.apk
 *.zip
+.env
+.env.*
+!.env.example

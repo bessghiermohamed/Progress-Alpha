@@ -45,6 +45,11 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/push', createPushRouter());
 
+app.get('/firebase-applet-config.json', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'firebase-applet-config.json'));
+});
+
 // Strict allowlisted proxy so browser requests to *.mesrs.dz / *.onou.dz
 // work without CORS or forbidden User-Agent header restrictions.
 app.post('/api/proxy', async (req, res) => {

@@ -1,0 +1,252 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ====== Reusable Primitives ======
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAllowedLang(lang) {
+      return lang is string && (lang == 'ar' || lang == 'fr' || lang == 'en');
+    }
+
+    function isAllowedTheme(theme) {
+      return theme is string && (theme == 'light' || theme == 'dark');
+    }
+
+    function isAllowedAccent(accent) {
+      return accent is string && (
+        accent == 'emerald' ||
+        accent == 'sky' ||
+        accent == 'violet' ||
+        accent == 'amber' ||
+        accent == 'rose'
+      );
+    }
+
+    function isAllowedRemindMin(val) {
+      return val is number && (val == 5 || val == 10 || val == 15 || val == 30 || val == 60);
+    }
+
+    function hasValidParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // ====== Validation Blueprints ======
+    function isValidUserPreferences(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.ownerId) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        isAllowedTheme(data.theme) &&
+        isAllowedAccent(data.accent) &&
+        isAllowedLang(data.lang) &&
+        isAllowedRemindMin(data.classRemindBeforeMin) &&
+        data.localNotifEnabled is bool &&
+        data.notifGrades is bool &&
+        data.notifMeals is bool &&
+        data.notifStudy is bool &&
+        data.notifServices is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPushSubscription(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.ownerId) &&
+        data.endpoint is string &&
+        data.endpoint.size() >= 16 &&
+        data.endpoint.size() <= 1024 &&
+        data.endpoint.matches('^https://[a-zA-Z0-9.\\-]+/.*') &&
+        data.p256dh is string &&
+        data.p256dh.size() >= 60 &&
+        data.p256dh.size() <= 140 &&
+        data.p256dh.matches('^[A-Za-z0-9_\\-=]+$') &&
+        data.auth is string &&
+        data.auth.size() >= 16 &&
+        data.auth.size() <= 48 &&
+        data.auth.matches('^[A-Za-z0-9_\\-=]+$') &&
+        isAllowedLang(data.lang) &&
+        data.notifGrades is bool &&
+        data.notifMeals is bool &&
+        data.notifStudy is bool &&
+        data.notifServices is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ====== /users/{userId} ======
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        incoming().keys().hasAll([
+          'ownerId',
+          'theme',
+          'accent',
+          'lang',
+          'classRemindBeforeMin',
+          'localNotifEnabled',
+          'notifGrades',
+          'notifMeals',
+          'notifStudy',
+          'notifServices',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'theme',
+          'accent',
+          'lang',
+          'classRemindBeforeMin',
+          'localNotifEnabled',
+          'notifGrades',
+          'notifMeals',
+          'notifStudy',
+          'notifServices',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidUserPreferences(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPreferences(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'theme',
+          'accent',
+          'lang',
+          'classRemindBeforeMin',
+          'localNotifEnabled',
+          'notifGrades',
+          'notifMeals',
+          'notifStudy',
+          'notifServices',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // ====== /users/{userId}/pushSubscriptions/{subscriptionId} ======
+      match /pushSubscriptions/{subscriptionId} {
+        allow get: if isValidId(userId) &&
+          isValidId(subscriptionId) &&
+          isOwner(userId) &&
+          hasValidParentUser(userId);
+
+        allow list: if isOwner(userId) &&
+          resource.data.ownerId == request.auth.uid &&
+          hasValidParentUser(userId);
+
+        allow create: if isValidId(userId) &&
+          isValidId(subscriptionId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'ownerId',
+            'endpoint',
+            'p256dh',
+            'auth',
+            'lang',
+            'notifGrades',
+            'notifMeals',
+            'notifStudy',
+            'notifServices',
+            'createdAt',
+            'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId',
+            'endpoint',
+            'p256dh',
+            'auth',
+            'lang',
+            'notifGrades',
+            'notifMeals',
+            'notifStudy',
+            'notifServices',
+            'createdAt',
+            'updatedAt'
+          ]) &&
+          isValidPushSubscription(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(subscriptionId) &&
+          isOwner(userId) &&
+          isValidPushSubscription(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          hasValidParentUser(userId) &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lang',
+              'notifGrades',
+              'notifMeals',
+              'notifStudy',
+              'notifServices',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'endpoint',
+              'p256dh',
+              'auth',
+              'lang',
+              'notifGrades',
+              'notifMeals',
+              'notifStudy',
+              'notifServices',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) &&
+          isValidId(subscriptionId) &&
+          isOwner(userId) &&
+          hasValidParentUser(userId);
+      }
+    }
+  }
+}

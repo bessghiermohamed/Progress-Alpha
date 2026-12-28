@@ -560,6 +560,47 @@
     'التنبيهات الفورية مفعّلة مباشرة عبر نظام Android داخل التطبيق المثبّت': {
       fr: 'Les alertes fonctionnent directement via Android dans l’app installée',
       en: 'Instant alerts run natively on Android inside the installed app'
+    },
+
+    // Firebase Cloud Sync
+    'المزامنة السحابية': { fr: 'Synchronisation cloud', en: 'Cloud sync' },
+    'المزامنة السحابية (Firebase)': { fr: 'Synchro cloud (Firebase)', en: 'Cloud sync (Firebase)' },
+    'المزامنة السحابية (Google)': { fr: 'Synchro cloud (Google)', en: 'Cloud sync (Google)' },
+    'جاري التهيئة...': { fr: 'Initialisation...', en: 'Initializing...' },
+    'جاري المزامنة...': { fr: 'Synchronisation...', en: 'Syncing...' },
+    'حساب Google متصل': { fr: 'Compte Google connecté', en: 'Google account connected' },
+    'متزامن الآن • {t}': { fr: 'Synchronisé • {t}', en: 'Synced • {t}' },
+    'متصل': { fr: 'Connecté', en: 'Connected' },
+    'اختياري': { fr: 'Optionnel', en: 'Optional' },
+    'مزامنة الآن': { fr: 'Synchroniser', en: 'Sync now' },
+    'فصل': { fr: 'Déconnecter', en: 'Disconnect' },
+    'ربط حساب Google': { fr: 'Lier un compte Google', en: 'Link Google account' },
+    'احفظ إعدادات المظهر واللغة وتفضيلات الإشعارات واشتراكات Push عبر أجهزتك. لا يتم حفظ كلمة مرور أو جلسة PROGRES.': {
+      fr: 'Sauvegardez thème, langue, alertes et abonnements Push entre appareils. Aucun mot de passe PROGRES n’est stocké.',
+      en: 'Back up theme, language, alert prefs, and Push subscriptions across devices. No PROGRES password or session is stored.'
+    },
+    'يتم حفظ تفضيلاتك وإعدادات الإشعارات سحابياً فقط (دون كلمة مرور PROGRES)': {
+      fr: 'Seules vos préférences et alertes sont synchronisées (sans mot de passe PROGRES)',
+      en: 'Only preferences and alert settings are synced (never your PROGRES password)'
+    },
+    'تم ربط حساب Google ومزامنة إعداداتك': { fr: 'Compte Google lié et paramètres synchronisés', en: 'Google account linked & settings synced' },
+    'تم إلغاء تسجيل الدخول بحساب Google': { fr: 'Connexion Google annulée', en: 'Google sign-in cancelled' },
+    'تعذّر ربط حساب Google': { fr: 'Impossible de lier Google', en: 'Failed to link Google' },
+    'تمت مزامنة الإعدادات بنجاح': { fr: 'Paramètres synchronisés', en: 'Settings synced' },
+    'تعذّرت المزامنة حالياً': { fr: 'Échec de la synchronisation', en: 'Sync failed' },
+    'تم فصل حساب Google': { fr: 'Compte Google déconnecté', en: 'Google account disconnected' },
+    'خدمة المزامنة السحابية غير جاهزة بعد': { fr: 'Synchronisation cloud pas encore prête', en: 'Cloud sync is not ready yet' },
+    'الأجهزة المرتبطة: {n}': { fr: 'Appareils liés : {n}', en: 'Linked devices: {n}' },
+    'اختبار كل الأجهزة': { fr: 'Tester tous les appareils', en: 'Test all devices' },
+    'إشعار خارجي تجريبي — Progress group 1': { fr: 'Notification externe test — Progress group 1', en: 'External Push test — Progress group 1' },
+    'الإشعارات الخارجية مفعّلة بنجاح عبر Firebase وستصلك على جميع أجهزتك المرتبطة.': {
+      fr: 'Les notifications externes via Firebase sont actives sur tous vos appareils liés.',
+      en: 'External Push notifications via Firebase are active across all linked devices.'
+    },
+    'تم إرسال الإشعار إلى {n} جهاز': { fr: 'Notification envoyée à {n} appareil(s)', en: 'Notification sent to {n} device(s)' },
+    'فعّل Push Notifications أولاً على جهاز واحد على الأقل': {
+      fr: 'Activez d’abord les Push sur au moins un appareil',
+      en: 'Enable Push Notifications on at least one device first'
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

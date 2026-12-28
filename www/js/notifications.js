@@ -596,16 +596,36 @@
 
     const shouldOs = core ? core.shouldFireOs(prefs, App.state.localNotifEnabled, cat, force) : (fireOs && App.state.localNotifEnabled);
     if (fireOs && shouldOs) {
-      if (typeof App.isPushSubscribed === 'function' && App.isPushSubscribed() && typeof App.sendPushNotification === 'function') {
-        App.sendPushNotification({ title, body, category: cat, tone: resolvedTone, route: resolvedRoute, force })
-          .then((sent) => {
-            if (!sent) fireInstantLocalNotif(title, body, { throwOnError: false });
-          });
-      } else {
-        fireInstantLocalNotif(title, body, { throwOnError: false });
-      }
+      dispatchExternalOrLocal(title, body, { category: cat, tone: resolvedTone, route: resolvedRoute, force });
     }
     return true;
+  }
+
+  function dispatchExternalOrLocal(title, body, { category = 'services', tone = 'info', route = null, force = false } = {}) {
+    const cloudSignedIn = typeof App.getCloudSyncStatus === 'function' && App.getCloudSyncStatus().signedIn;
+    if (cloudSignedIn && typeof App.sendPushToAccount === 'function') {
+      App.sendPushToAccount({ title, body, category, tone, route, force })
+        .then((res) => {
+          if (res && res.ok && res.data && res.data.sent > 0) return;
+          if (typeof App.isPushSubscribed === 'function' && App.isPushSubscribed() && typeof App.sendPushNotification === 'function') {
+            return App.sendPushNotification({ title, body, category, tone, route, force })
+              .then((sent) => { if (!sent) fireInstantLocalNotif(title, body, { throwOnError: false }); });
+          }
+          fireInstantLocalNotif(title, body, { throwOnError: false });
+        })
+        .catch(() => {
+          fireInstantLocalNotif(title, body, { throwOnError: false });
+        });
+      return;
+    }
+    if (typeof App.isPushSubscribed === 'function' && App.isPushSubscribed() && typeof App.sendPushNotification === 'function') {
+      App.sendPushNotification({ title, body, category, tone, route, force })
+        .then((sent) => {
+          if (!sent) fireInstantLocalNotif(title, body, { throwOnError: false });
+        });
+    } else {
+      fireInstantLocalNotif(title, body, { throwOnError: false });
+    }
   }
 
   function emitGroupedChanges(changes, groupTitle, groupOpts = {}) {
@@ -628,7 +648,11 @@
         route: ch.route || groupOpts.route || null
       }));
       if (!core || core.shouldFireOs(getNotifPrefs(), App.state.localNotifEnabled, cat, false)) {
-        fireInstantLocalNotif(groupTitle, T('تم رصد {n} تحديثات جديدة — افتح التطبيق للتفاصيل', { n: changes.length }));
+        dispatchExternalOrLocal(
+          groupTitle,
+          T('تم رصد {n} تحديثات جديدة — افتح التطبيق للتفاصيل', { n: changes.length }),
+          { category: cat, tone: groupOpts.tone || 'info', route: groupOpts.route || null }
+        );
       }
     }
   }

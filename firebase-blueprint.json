@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user non-PII appearance, language, and notification preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID owning this preference document."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional display label chosen from the user profile."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred visual theme."
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["emerald", "sky", "violet", "amber", "rose"],
+          "description": "Preferred accent color token."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["ar", "fr", "en"],
+          "description": "Preferred UI language."
+        },
+        "classRemindBeforeMin": {
+          "type": "number",
+          "description": "Minutes before class start for reminder (5, 10, 15, 30, or 60)."
+        },
+        "localNotifEnabled": {
+          "type": "boolean",
+          "description": "Master notification toggle."
+        },
+        "notifGrades": {
+          "type": "boolean",
+          "description": "Enable grade and appeal alerts."
+        },
+        "notifMeals": {
+          "type": "boolean",
+          "description": "Enable meal booking alerts."
+        },
+        "notifStudy": {
+          "type": "boolean",
+          "description": "Enable timetable, exam, and absence alerts."
+        },
+        "notifServices": {
+          "type": "boolean",
+          "description": "Enable transport, residence, and app update alerts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "theme",
+        "accent",
+        "lang",
+        "classRemindBeforeMin",
+        "localNotifEnabled",
+        "notifGrades",
+        "notifMeals",
+        "notifStudy",
+        "notifServices",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Persisted Web Push subscription owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID owning this subscription."
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 1024,
+          "pattern": "^https://[a-zA-Z0-9.-]+/.*",
+          "description": "HTTPS browser push service endpoint URL."
+        },
+        "p256dh": {
+          "type": "string",
+          "minLength": 60,
+          "maxLength": 140,
+          "pattern": "^[A-Za-z0-9_\\-=]+$",
+          "description": "Base64url-encoded client public key."
+        },
+        "auth": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9_\\-=]+$",
+          "description": "Base64url-encoded authentication secret."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["ar", "fr", "en"],
+          "description": "Language for push notifications sent to this device."
+        },
+        "notifGrades": {
+          "type": "boolean",
+          "description": "Receive grade alerts on this device."
+        },
+        "notifMeals": {
+          "type": "boolean",
+          "description": "Receive meal alerts on this device."
+        },
+        "notifStudy": {
+          "type": "boolean",
+          "description": "Receive study alerts on this device."
+        },
+        "notifServices": {
+          "type": "boolean",
+          "description": "Receive service alerts on this device."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "endpoint",
+        "p256dh",
+        "auth",
+        "lang",
+        "notifGrades",
+        "notifMeals",
+        "notifStudy",
+        "notifServices",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Private preference document keyed strictly by the authenticated Firebase Auth UID."
+    },
+    "/users/{userId}/pushSubscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "Per-device Web Push subscription documents strictly owned by the parent user."
+    }
+  }
+}

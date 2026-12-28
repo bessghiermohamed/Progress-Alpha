@@ -452,6 +452,7 @@
     sendPushNotification,
     sendTestPushNotification,
     refreshPushStatusUI,
+    applyNotificationRoute: applyRoute,
     isPushSubscribed: () => Boolean(cachedSub && cachedSub.endpoint)
   });
 })(window);

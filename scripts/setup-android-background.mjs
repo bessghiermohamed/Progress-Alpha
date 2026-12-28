@@ -1113,6 +1113,11 @@ public class BackgroundSyncWorker extends Worker {
         recordAndNotify(prefs, title, body, fireOs, 0);
     }
 
+    private void recordAndNotify(SharedPreferences prefs, String title, String body, boolean fireOs, int fixedNotifId, String channelId) {
+        recordAndNotify(prefs, title, body, false, fixedNotifId);
+        if (fireOs) postOsNotification(title, body, fixedNotifId, channelId);
+    }
+
     private void recordAndNotify(SharedPreferences prefs, String title, String body, boolean fireOs, int fixedNotifId) {
         try {
             JSONArray q = new JSONArray(prefs.getString("pendingNotifsJson", "[]"));
@@ -1137,6 +1142,12 @@ public class BackgroundSyncWorker extends Worker {
     }
 
     private void postOsNotification(String title, String body, int fixedNotifId) {
+        postOsNotification(title, body, fixedNotifId, CHANNEL_ID);
+    }
+
+    /** Posts on a specific channel (CHANNEL_GRADES / CHANNEL_MEALS / CHANNEL_SESSION / CHANNEL_ID), creating it if missing. */
+    private void postOsNotification(String title, String body, int fixedNotifId, String channelId) {
+        String channel = (channelId == null || channelId.isEmpty()) ? CHANNEL_ID : channelId;
         Context ctx = getApplicationContext();
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(ctx, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
@@ -1146,13 +1157,16 @@ public class BackgroundSyncWorker extends Worker {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "تنبيهات Progress group 1", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تنبيهات الحصص، الحافلات، الامتحانات، النقاط، والحجز التلقائي");
-            ch.enableLights(true);
-            ch.setLightColor(Color.parseColor("#10B981"));
-            ch.enableVibration(true);
-            nm.createNotificationChannel(ch);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(channel) == null) {
+            ensureChannels(ctx);
+            if (nm.getNotificationChannel(channel) == null) {
+                NotificationChannel ch = new NotificationChannel(channel, "تنبيهات Progress group 1", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("تنبيهات الحصص، الحافلات، الامتحانات، النقاط، والحجز التلقائي");
+                ch.enableLights(true);
+                ch.setLightColor(Color.parseColor("#10B981"));
+                ch.enableVibration(true);
+                nm.createNotificationChannel(ch);
+            }
         }
 
         Intent intent = new Intent(ctx, MainActivity.class);
@@ -1163,7 +1177,7 @@ public class BackgroundSyncWorker extends Worker {
         int iconRes = ctx.getResources().getIdentifier("ic_stat_webetu", "drawable", ctx.getPackageName());
         if (iconRes == 0) iconRes = ctx.getApplicationInfo().icon;
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(iconRes)
             .setColor(Color.parseColor("#10B981"))
             .setContentTitle(title)
@@ -1701,6 +1715,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BackgroundSyncPlugin.class);
         super.onCreate(savedInstanceState);
+        // Notification channels used by the native worker and by FCM cloud pushes (progress_*_v1)
+        try {
+            BackgroundSyncWorker.ensureChannels(this);
+        } catch (Exception ignored) {}
     }
 }
 `;

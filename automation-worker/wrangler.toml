@@ -1,0 +1,33 @@
+# Progress Alpha — Cloud Automation Worker (Cloudflare Workers, Free plan)
+# Deploy:  npx wrangler d1 create progress-alpha-automation  → paste database_id below
+#          npx wrangler d1 migrations apply progress-alpha-automation --remote
+#          npx wrangler secret put TOKEN_ENCRYPTION_KEY
+#          npx wrangler secret put FCM_SERVICE_ACCOUNT
+#          npx wrangler deploy
+name = "progress-alpha-automation"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Every 15 minutes (UTC). Each tick processes a small batch and chains itself while
+# accounts are due, so per-account load on MESRS/ONOU stays gentle.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Public URL of this Worker (e.g. https://progress-alpha-automation.<account>.workers.dev).
+# Required so a tick can chain into further batches when more accounts are due.
+SELF_URL = ""
+# Optional: bind to a custom domain (e.g. https://automation.your-domain.tld) and mirror it here.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "progress-alpha-automation"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never committed):
+#   TOKEN_ENCRYPTION_KEY   – base64 of 32 random bytes (AES-256-GCM key for session tokens at rest)
+#   FCM_SERVICE_ACCOUNT    – full JSON of a Firebase service-account key (Firebase → Project settings →
+#                            Service accounts → Generate new private key). Enables push notifications.
+#   CHAIN_SECRET           – optional; random string protecting internal tick chaining (defaults to TOKEN_ENCRYPTION_KEY)
+#   HEALTH_SECRET          – optional; enables ?force=1&key=... on /v1/health

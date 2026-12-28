@@ -120,6 +120,10 @@
       try { await plug.clear(); } catch (_) {}
       return;
     }
+    // When the cloud service is responsible for meals + grades, the on-device worker stands down
+    // (it only keeps acting as fallback when the cloud is unconfigured / unreachable / stale).
+    const cloudTakeover = App.state.session.isDemo ? false : (typeof App.cloudAutomationTakesOver === 'function' && App.cloudAutomationTakesOver());
+    if (typeof App.scheduleCloudEnroll === 'function') App.scheduleCloudEnroll();
     const prof = state.profile || {};
     const dia = prof.dia || {};
     const todayISO = App.formatDateISO(App.getAlgeriaToday());
@@ -156,8 +160,8 @@
         residence: prof.residence != null ? String(prof.residence) : '',
         onouToken: String(state.session.onouToken || ''),
         onouBase: String(api.onouBase || 'https://gs-api.onou.dz/api'),
-        localNotifEnabled: Boolean(state.localNotifEnabled),
-        autoMealsEnabled: Boolean(state.autoMeals && state.autoMeals.enabled),
+        localNotifEnabled: Boolean(state.localNotifEnabled) && !cloudTakeover,
+        autoMealsEnabled: Boolean(state.autoMeals && state.autoMeals.enabled) && !cloudTakeover,
         autoMealsJson: JSON.stringify(autoMealsPayload),
         gradeFingerprintsJson: JSON.stringify(state.gradeFingerprints || {}),
         appealFingerprintsJson: JSON.stringify(state.appealFingerprints || {}),
@@ -342,6 +346,11 @@
   function clearSensitiveUserData() {
     const empty = App.defaultState();
     const { state, ui, $ } = App;
+    // Revoke the cloud record first (needs the still-valid session token); nothing stays behind
+    if (typeof App.unenrollCloudAutomation === 'function' && state.session && !state.session.isDemo) {
+      try { App.unenrollCloudAutomation(); } catch (_) {}
+    }
+    const cloudState = state.cloudAutomation ? { ...state.cloudAutomation, enrolled: false, lastStatus: null, lastStatusAt: 0 } : state.cloudAutomation;
     state.session = null;
     state.profile = null;
     state.study = empty.study;
@@ -380,11 +389,12 @@
     if (bgPlug && typeof bgPlug.clear === 'function') {
       try { bgPlug.clear(); } catch (_) {}
     }
+    state.cloudAutomation = cloudState;
     global.WebetuStorage.clearSessionOnly();
     App.saveState();
   }
 
-  function showLoginScreen() {
+  function showLoginScreen(notice) {
     App.closeFullscreenCard();
     App.$('appShell').classList.add('hidden');
     App.$('loginView').classList.remove('hidden');
@@ -395,6 +405,7 @@
     if (userEl && rememberOn && App.state.lastUsername && !userEl.value) {
       userEl.value = String(App.state.lastUsername);
     }
+    if (notice && typeof App.showToast === 'function') App.showToast(notice, 'danger');
   }
 
   function showAppShell() {
@@ -1162,6 +1173,38 @@
       return;
     }
 
+    if (action === 'cloud-sync-now') {
+      actEl.disabled = true;
+      try {
+        if (typeof App.ensureFcmToken === 'function' && state.session && !state.session.isDemo) await App.ensureFcmToken();
+        const res = await App.enrollCloudAutomation('manual');
+        if (res && res.ok) {
+          await App.refreshCloudStatus({ force: true });
+          if (typeof App.syncNativeBackgroundConfig === 'function') await App.syncNativeBackgroundConfig();
+          const st = App.state.cloudAutomation.lastStatus;
+          if (st && st.authExpired) showToast(T('تم التحديث — لكن جلسة PROGRES منتهية، سجّل الدخول مجددًا'), '');
+          else showToast(T('تمت مزامنة برنامج الحجز مع السحابة'), 'ok');
+        } else if (res && res.status === 401) {
+          showToast(T('انتهت الجلسة أو بيانات الدخول غير صحيحة'), 'danger');
+        } else if (res && res.status === 502) {
+          showToast(T('تعذّر الوصول إلى خوادم الوزارة من الخدمة السحابية حالياً'), 'danger');
+        } else if (!res || res.skipped) {
+          showToast(T('لا يوجد ما يُرسل — فعّل الحجز التلقائي أو الإشعارات أولاً'), '');
+        } else {
+          showToast(T('تعذّر الاتصال بخدمة الأتمتة — سيُعاد تلقائياً لاحقاً'), 'danger');
+        }
+      } finally {
+        actEl.disabled = false;
+        if (typeof App.renderCloudCard === 'function') App.renderCloudCard();
+      }
+      return;
+    }
+
+    if (action === 'cloud-relogin') {
+      App.cloudRelogin();
+      return;
+    }
+
     if (action === 'clear-auto-logs') {
       state.autoMeals.logs = [];
       App.saveState();
@@ -1515,6 +1558,10 @@
       }
       return;
     }
+    if (t.id === 'cloudAutoToggle') {
+      if (typeof App.setCloudAutomationEnabled === 'function') App.setCloudAutomationEnabled(t.checked);
+      return;
+    }
     if (t.id === 'rememberSessionToggle') {
       state.rememberSession = Boolean(t.checked);
       if (!state.rememberSession) {
@@ -1632,7 +1679,9 @@
     switchTab,
     switchStudyTab,
     syncAllData,
-    syncNativeBackgroundConfig
+    syncNativeBackgroundConfig,
+    showLoginScreen,
+    clearSensitiveUserData
   });
 
   // ====== Async Boot (Encrypted Storage + Update Check + Native Background Sync) ======
@@ -1686,6 +1735,11 @@
     // Initialize Web Push Notifications client & handle notification deep links
     if (typeof App.initPushClient === 'function') {
       App.initPushClient();
+    }
+
+    // Cloud automation (meal booking + grade monitoring while the phone is off) & FCM push channel
+    if (typeof App.initCloudAutomation === 'function') {
+      App.initCloudAutomation().catch(() => {});
     }
 
     document.addEventListener('visibilitychange', () => {

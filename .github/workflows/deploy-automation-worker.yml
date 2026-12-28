@@ -57,13 +57,20 @@ jobs:
           echo "::notice title=worker-url::$URL"
       - name: Health check
         run: |
-          for i in $(seq 1 12); do
-            sleep 10
-            H=$(curl -sS -m 30 "$URL/v1/health" || true)
-            echo "$H" | jq -e '.upstream.mesrs and .config.encryptionKey' >/dev/null 2>&1 && break
+          KEY=$(openssl rand -hex 24); echo "::add-mask::$KEY"
+          printf '%s' "$KEY" | npx wrangler secret put HEALTH_SECRET
+          sleep 30
+          ALL=""
+          for i in 1 2 3 4 5; do
+            H=$(curl -sS -m 30 "$URL/v1/health?force=1&key=$KEY" || echo '{}')
+            M=$(echo "$H" | jq -r '.upstream.mesrs'); ALL="$ALL $M"
+            [ "$M" = "ok" ] && break
+            sleep 15
           done
+          npx wrangler secret delete HEALTH_SECRET <<< y
+          echo "::notice title=attempts::$ALL"
           echo "::notice title=health::$H"
-          echo "MESRS=$(echo "$H" | jq -r '.upstream.mesrs')" >> "$GITHUB_ENV"
+          echo "MESRS=$M" >> "$GITHUB_ENV"
       - name: Save configuration
         working-directory: .
         run: |

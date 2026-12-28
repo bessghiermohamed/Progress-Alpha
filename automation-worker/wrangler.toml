@@ -7,6 +7,7 @@
 name = "progress-alpha-automation"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+compatibility_flags = ["global_fetch_strictly_public"]
 
 # Every 15 minutes (UTC). Each tick processes a small batch and chains itself while
 # accounts are due, so per-account load on MESRS/ONOU stays gentle.
@@ -16,13 +17,13 @@ crons = ["*/15 * * * *"]
 [vars]
 # Public URL of this Worker (e.g. https://progress-alpha-automation.<account>.workers.dev).
 # Required so a tick can chain into further batches when more accounts are due.
-SELF_URL = ""
+SELF_URL = "https://progress-alpha-automation.bessghiermohamed719.workers.dev"
 # Optional: bind to a custom domain (e.g. https://automation.your-domain.tld) and mirror it here.
 
 [[d1_databases]]
 binding = "DB"
-database_name = "progress-alpha-automation"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "progress-alpha-db"
+database_id = "21c7cdcd-331c-472b-9b86-2a6a2c91718e"
 migrations_dir = "migrations"
 
 # Secrets (set with `npx wrangler secret put <NAME>`, never committed):

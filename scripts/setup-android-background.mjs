@@ -149,7 +149,6 @@ public class BackgroundSyncWorker extends Worker {
         try {
             if (localNotifEnabled) {
                 checkAcademicUpdates(prefs, token, uuid, now);
-                prefs.edit().putInt("authFailStreak", 0).putBoolean("authExpired", false).apply();
             }
         } catch (AuthExpiredException e) {
             handleAuthExpired(prefs);
@@ -173,6 +172,9 @@ public class BackgroundSyncWorker extends Worker {
             shouldRetry = true;
         }
 
+        if (!shouldRetry) {
+            prefs.edit().putInt("authFailStreak", 0).putBoolean("authExpired", false).apply();
+        }
         return shouldRetry ? Result.retry() : Result.success();
     }
 

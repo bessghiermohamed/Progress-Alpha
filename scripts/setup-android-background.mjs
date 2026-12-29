@@ -72,7 +72,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class BackgroundSyncWorker extends Worker {
     public static final String PREFS_NAME = "progress_plus_bg_sync";
     public static final String WORK_NAME = "progress_plus_bg_sync_work";
-    public static final String WORK_SPEC_VERSION = "60m_gentle_v4";
+    public static final String WORK_SPEC_VERSION = "60m_gentle_v5";
     public static final String CHANNEL_ID = "progress_alerts_v2";
     public static final String CHANNEL_MEALS = "progress_meals_v1";
     public static final String CHANNEL_GRADES = "progress_grades_v1";
@@ -126,10 +126,6 @@ public class BackgroundSyncWorker extends Worker {
         if (token == null || token.isEmpty() || uuid == null || uuid.isEmpty()) {
             return Result.success();
         }
-        if (prefs.getBoolean("authExpired", false)) {
-            return Result.success();
-        }
-
         boolean localNotifEnabled = prefs.getBoolean("localNotifEnabled", true);
         boolean autoMealsEnabled = prefs.getBoolean("autoMealsEnabled", false);
         if (!localNotifEnabled && !autoMealsEnabled) {
@@ -153,6 +149,7 @@ public class BackgroundSyncWorker extends Worker {
         try {
             if (localNotifEnabled) {
                 checkAcademicUpdates(prefs, token, uuid, now);
+                prefs.edit().putInt("authFailStreak", 0).putBoolean("authExpired", false).apply();
             }
         } catch (AuthExpiredException e) {
             handleAuthExpired(prefs);
@@ -164,7 +161,7 @@ public class BackgroundSyncWorker extends Worker {
         }
 
         try {
-            if (autoMealsEnabled && !prefs.getBoolean("authExpired", false) && System.currentTimeMillis() >= prefs.getLong("backoffUntilMs", 0L)) {
+            if (autoMealsEnabled && System.currentTimeMillis() >= prefs.getLong("backoffUntilMs", 0L)) {
                 runAutoMealBooking(prefs, token, uuid, now);
             }
         } catch (AuthExpiredException e) {
@@ -180,6 +177,9 @@ public class BackgroundSyncWorker extends Worker {
     }
 
     private void handleAuthExpired(SharedPreferences prefs) {
+        int streak = prefs.getInt("authFailStreak", 0) + 1;
+        prefs.edit().putInt("authFailStreak", streak).apply();
+        if (streak < 2) return;
         boolean alreadyNotified = prefs.getBoolean("authExpiredNotified", false);
         String lang = getAppLang(prefs);
         prefs.edit()
@@ -1261,7 +1261,7 @@ public class BackgroundSyncPlugin extends Plugin {
         boolean specChanged = !BackgroundSyncWorker.WORK_SPEC_VERSION.equals(prevSpec);
 
         WorkManager wm = WorkManager.getInstance(ctx);
-        if (token != null && !token.isEmpty() && uuid != null && !uuid.isEmpty() && !authExpired && (localNotifEnabled || autoMealsEnabled)) {
+        if (token != null && !token.isEmpty() && uuid != null && !uuid.isEmpty() && (localNotifEnabled || autoMealsEnabled)) {
             Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
@@ -1287,6 +1287,19 @@ public class BackgroundSyncPlugin extends Plugin {
         }
         wm.cancelUniqueWork(BackgroundSyncWorker.WORK_NAME);
         return false;
+    }
+
+    private void requestBatteryExemption(Context ctx, SharedPreferences prefs) {
+        if (android.os.Build.VERSION.SDK_INT < 23 || prefs.getBoolean("batteryAsked", false) || getActivity() == null) return;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            if (pm == null || pm.isIgnoringBatteryOptimizations(ctx.getPackageName())) return;
+            android.content.Intent i = new android.content.Intent(
+                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                android.net.Uri.parse("package:" + ctx.getPackageName()));
+            getActivity().startActivity(i);
+            prefs.edit().putBoolean("batteryAsked", true).apply();
+        } catch (Exception ignored) {}
     }
 
     @PluginMethod
@@ -1322,6 +1335,7 @@ public class BackgroundSyncPlugin extends Plugin {
         ed.putString("changeFingerprintsJson", call.getString("changeFingerprintsJson", "{}"));
         if (tokenChanged) {
             ed.putBoolean("authExpired", false);
+            ed.putInt("authFailStreak", 0);
             ed.putBoolean("authExpiredNotified", false);
             ed.putLong("authExpiredAtMs", 0L);
             ed.putLong("backoffUntilMs", 0L);
@@ -1329,6 +1343,7 @@ public class BackgroundSyncPlugin extends Plugin {
         ed.apply();
 
         boolean scheduled = ensureScheduled(ctx);
+        if (scheduled) requestBatteryExemption(ctx, prefs);
 
         JSObject ret = new JSObject();
         ret.put("scheduled", scheduled);

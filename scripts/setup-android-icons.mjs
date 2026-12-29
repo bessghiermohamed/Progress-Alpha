@@ -77,6 +77,7 @@ if (fs.existsSync(manifestPath)) {
     'android.permission.VIBRATE',
     'android.permission.RECEIVE_BOOT_COMPLETED',
     'android.permission.WAKE_LOCK',
+    'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     'android.permission.SCHEDULE_EXACT_ALARM',
     'android.permission.USE_EXACT_ALARM'
   ];

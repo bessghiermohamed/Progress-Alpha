@@ -475,8 +475,8 @@
 
   function getAutoMealScheduleSlots(uuid) {
     const h = computeUserSeed(uuid);
-    // Staggered per-user auto-booking window across the day: 08:30 (510) .. 21:59 (1319) Algeria time (810 distinct minutes)
-    const autoBookMin = 510 + (h % 810);
+    // Staggered per-user auto-booking window: 07:00 (420) .. 07:59 (479) Algeria time
+    const autoBookMin = 420 + (h % 60);
     // Anti-waste warning fires EXACTLY 15 minutes before the user's personal auto-booking time
     const antiWasteMin = autoBookMin - 15;
     return {

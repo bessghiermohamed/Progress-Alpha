@@ -691,7 +691,7 @@ public class BackgroundSyncWorker extends Worker {
     }
 
     private static int getAutoBookMinuteOfDay(String uuid) {
-        return 510 + (int) (computeUserSeed(uuid) % 810L);
+        return 420 + (int) (computeUserSeed(uuid) % 60L);
     }
 
     private static int getAntiWasteMinuteOfDay(String uuid) {
@@ -861,7 +861,7 @@ public class BackgroundSyncWorker extends Worker {
             return;
         }
 
-        // 2. Staggered per-user booking slot (08:30 - 22:00 Algeria time) + 15-min grace guard
+        // 2. Staggered per-user booking slot (07:00 - 08:00 Algeria time) + 15-min grace guard
         int dzNowMin = todayCal.get(Calendar.HOUR_OF_DAY) * 60 + todayCal.get(Calendar.MINUTE);
         int userBookMin = getAutoBookMinuteOfDay(uuid);
         if (dzNowMin < userBookMin) return;

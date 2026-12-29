@@ -602,6 +602,11 @@
   }
 
   function dispatchExternalOrLocal(title, body, { category = 'services', tone = 'info', route = null, force = false } = {}) {
+    // Installed app: post straight to the Android status bar, never wait on a server.
+    if (global.Capacitor && typeof global.Capacitor.isNativePlatform === 'function' && global.Capacitor.isNativePlatform()) {
+      fireInstantLocalNotif(title, body, { throwOnError: false });
+      return;
+    }
     const cloudSignedIn = typeof App.getCloudSyncStatus === 'function' && App.getCloudSyncStatus().signedIn;
     if (cloudSignedIn && typeof App.sendPushToAccount === 'function') {
       App.sendPushToAccount({ title, body, category, tone, route, force })
